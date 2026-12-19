@@ -1,4 +1,10 @@
-pdf.font "Helvetica"
+pdf.font_families.update(
+ "Roboto" => { :bold        => "app/assets/fonts/Roboto-Regular.ttf",
+                         :italic      => "app/assets/fonts/Roboto-Regular.ttf",
+                         :bold_italic => "app/assets/fonts/Roboto-Regular.ttf",
+                         :normal      => "app/assets/fonts/Roboto-Regular.ttf" })
+
+
 pdf.text CGI.unescapeHTML(@retro.name), :size => 18,:align => :center, :style => :bold, :spacing => 4
 pdf.text CGI.unescapeHTML(@retro.description), :align => :center, :size => 12, :spacing => 4
 pdf.text " "
