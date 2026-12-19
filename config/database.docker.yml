@@ -1,0 +1,16 @@
+# Used by docker-compose.yml through DATABASE_CONFIG. The password is for the local
+# development container only.
+default: &default
+  adapter: mysql2
+  encoding: utf8mb4
+  host: db
+  username: root
+  password: orter
+
+development:
+  <<: *default
+  database: orter_development
+
+test:
+  <<: *default
+  database: orter_test

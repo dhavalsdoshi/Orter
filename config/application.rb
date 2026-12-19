@@ -21,6 +21,9 @@ module Gorter
     # Initialize configuration defaults for originally generated Rails version.
     config.load_defaults 8.1
 
+    # Docker points this at config/database.docker.yml, so a local database.yml is left alone.
+    config.paths["config/database"] = ENV["DATABASE_CONFIG"] if ENV["DATABASE_CONFIG"]
+
     # Settings in config/environments/* take precedence over those specified here.
     # Application configuration should go into files in config/initializers
     # -- all .rb files in that directory are automatically loaded.

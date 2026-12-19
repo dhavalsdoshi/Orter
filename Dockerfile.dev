@@ -1,0 +1,25 @@
+# Development image. It holds Ruby, Node.js and build tools only: docker-compose.yml
+# mounts the source code, and the gems live in a volume.
+FROM node:24-bookworm-slim AS node
+
+# Keep the Ruby version in step with .ruby-version.
+FROM ruby:4.0.10-slim-bookworm
+
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends build-essential default-libmysqlclient-dev git libyaml-dev pkg-config \
+ && rm -rf /var/lib/apt/lists/*
+
+# terser needs a JavaScript runtime, and npm rebuilds the LESS stylesheets.
+COPY --from=node /usr/local/bin/node /usr/local/bin/node
+COPY --from=node /usr/local/lib/node_modules /usr/local/lib/node_modules
+RUN ln -s ../lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm
+
+# Run as an ordinary user, so files created in the project folder are not owned by root.
+ARG APP_UID=1000
+RUN useradd --uid "$APP_UID" --create-home app \
+ && chown -R app "$GEM_HOME"
+USER app
+
+WORKDIR /app
+EXPOSE 3000
+CMD ["bin/docker-dev"]
