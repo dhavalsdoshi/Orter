@@ -10,6 +10,6 @@ test:
   secret: ncK0Anc4VO_QnKcrijVDqlQX
 
 production:
-  host: http://www.ideaboardz.com
+  host: https://ideaboardz.com
   id: 45486672807-1bgst1gvbgn1t74bd7j9tomno8vs8m88.apps.googleusercontent.com
   secret: 50Xt5mdaUlsTSFUX2DHtqFLI
