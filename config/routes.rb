@@ -30,10 +30,8 @@ Rails.application.routes.draw do
     post 'remove_from_my_board', on: :member
   end
   get '/terms' => "site#tnc"
-  get ':controller/:action/:id'
-  get ':controller/:action/:id.:format'
   get "/auth/:provider/callback" => 'session#create'
-  get "/signin" => 'session#new', :as => 'signin'
+  get "/signin" => redirect('/')
   get "/signout" => 'session#destroy', :as => 'signout'
   get 'user/retros' => 'users#retros'
   root 'retros#new'

@@ -1,0 +1,16 @@
+# Used by docker-compose.yml and the GitHub tests workflow, through DATABASE_CONFIG.
+# The password is only for those throwaway databases.
+default: &default
+  adapter: mysql2
+  encoding: utf8mb4
+  host: <%= ENV.fetch("DATABASE_HOST", "db") %>
+  username: root
+  password: orter
+
+development:
+  <<: *default
+  database: orter_development
+
+test:
+  <<: *default
+  database: orter_test

@@ -1,9 +1,7 @@
-# Read about fixtures at http://ar.rubyonrails.org/classes/Fixtures.html
+pairing:
+  section: went_well
+  message: Pairing helped
 
-one:
-  section: <%=Section.first()%>
-  message: MyText
-
-two:
-  section: 1
-  message: MyText
+deploys:
+  section: went_well
+  message: Deploys & rollbacks

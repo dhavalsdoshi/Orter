@@ -1,9 +1,11 @@
-# Read about fixtures at http://ar.rubyonrails.org/classes/Fixtures.html
+went_well:
+  retro: one
+  name: Went Well
 
-one:
-  retro: 1
-  name: MyString
+to_improve:
+  retro: one
+  name: To Improve
 
-two:
-  retro: 1
-  name: MyString
+elsewhere:
+  retro: two
+  name: Elsewhere

@@ -1,9 +1,7 @@
-# Read about fixtures at http://ar.rubyonrails.org/classes/Fixtures.html
-
 one:
-  name: MyString
-  description: MyText
+  name: Sprint 12
+  description: What we learned
 
 two:
-  name: MyString
-  description: MyText
+  name: Another board
+  description: A board nobody is looking at

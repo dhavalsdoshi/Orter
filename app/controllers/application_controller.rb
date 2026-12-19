@@ -1,5 +1,4 @@
 class ApplicationController < ActionController::Base
-  protect_from_forgery with: :exception
   helper :all # include all helpers, all the time
 
   MOBILE_BROWSERS = [
@@ -8,9 +7,9 @@ class ApplicationController < ActionController::Base
     "smartphone", "symbian", "treo", "up.browser", "up.link", "vodafone", "wap",
     "windows ce; iemobile", "windows ce; ppc;", "windows ce; smartphone;", "xiino"
   ]
-  # See ActionController::RequestForgeryProtection for details
-  # Uncomment the :secret if you're not using the cookie session store
-  protect_from_forgery # :secret => 'f92c99c75424ae3a97cc0033145fe066'
+  # The board pages and the JSON API send no CSRF token, so a request without one
+  # runs with an empty session instead of being rejected.
+  protect_from_forgery with: :null_session
 
   #before_action :log_ip, except: :index_for_retro
 

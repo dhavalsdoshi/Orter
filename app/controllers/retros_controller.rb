@@ -1,5 +1,5 @@
 class RetrosController < ApplicationController
-  protect_from_forgery except: :remove_from_my_board
+  skip_forgery_protection only: :remove_from_my_board
 
   def new
     @user = current_user
@@ -17,7 +17,7 @@ class RetrosController < ApplicationController
     end
     @retro.users = [current_user] if current_user
     @retro.created_by = current_user if current_user
-    if request.content_type == "application/json" && @retro.save
+    if request.media_type == "application/json" && @retro.save
       respond_to do |format|
         format.json{render :json => @retro.to_json(:include => {:sections => {:only => [:name, :id]}}, :except => [:created_at, :updated_at]) }
       end
@@ -72,7 +72,7 @@ class RetrosController < ApplicationController
     @retro = Retro.find_by_id_and_name(params[:id], params[:name])
     headers["Content-Disposition"] = "attachment; filename=\"#{@retro.name}.#{params[:format]}\""
     respond_to do|format|
-      format.pdf {render :layout =>false}
+      format.pdf {send_data RetroPdf.new(@retro).render, :type => :pdf, :filename => "#{@retro.name}.pdf"}
       format.xls {render :layout =>false}
     end
   end

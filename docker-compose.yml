@@ -1,0 +1,42 @@
+# Development only. Start with: docker compose up --build
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+      args:
+        APP_UID: ${APP_UID:-1000}
+    ports:
+      - "127.0.0.1:${PORT:-3000}:3000"
+    volumes:
+      - .:/app
+      - gems:/usr/local/bundle
+    environment:
+      DATABASE_CONFIG: config/database.docker.yml
+      # Google's public test keys, which always pass.
+      RECAPTCHA_PUBLIC_KEY: ${RECAPTCHA_PUBLIC_KEY:-6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI}
+      RECAPTCHA_PRIVATE_KEY: ${RECAPTCHA_PRIVATE_KEY:-6LeIxAcTAAAAAGG-vFI1TnRWxMZNFuojJ4WifJWe}
+    depends_on:
+      db:
+        condition: service_healthy
+    stdin_open: true
+    tty: true
+
+  db:
+    # Same version as production, so that db/schema.rb stays loadable there.
+    # MySQL 5.7 has no ARM image: Apple Silicon Macs run this one emulated.
+    image: mysql:5.7.31
+    platform: linux/amd64
+    environment:
+      MYSQL_ROOT_PASSWORD: orter
+    volumes:
+      - mysql57:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-porter"]
+      interval: 3s
+      timeout: 3s
+      retries: 100
+
+volumes:
+  gems:
+  mysql57:

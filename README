@@ -1,15 +1,50 @@
-== Set up
+== Run in Docker
 
-1. Make sure your using rubygems 1.8.25
+Needs only Docker.
 
-    rvm rubygems 1.8.25 
+    docker compose up --build
 
-2. Create config/database.yml file (you can use config.database.yml.sample)
+Open http://localhost:3000. The first start installs the gems and creates the
+database, so it takes a few minutes. Edit files on your machine as usual and
+refresh the page to see the change.
+
+    docker compose exec web bin/rails test          run the tests
+    docker compose exec web bin/rails console       open a console
+    docker compose exec web sh -c "npm install && npm run build:css"
+                                                    rebuild the CSS after editing LESS
+    docker compose restart web                      after changing config/ or the Gemfile
+    docker compose down                             stop (add -v to delete the data too)
+
+On Linux, if your user id is not 1000, run APP_UID=$(id -u) docker compose up --build.
+
+== Set up without Docker
+
+Needs the Ruby version in .ruby-version, MySQL, and Node.js. Node.js is only used
+to compress JavaScript in assets:precompile and to rebuild the LESS stylesheets.
+
+1. Create config/database.yml (see config/database.yml.sample). The app uses MySQL.
+
+2. Install the gems and create the database
+
+    bundle install
+    bin/rails db:setup
 
 3. Run tests
 
-    bundle exec rake test:units
+    bin/rails test
 
 == Start
 
-bundle exec ruby script/server
+    bin/rails server
+
+== Stylesheets
+
+The LESS sources are in app/assets/stylesheets/less. After changing one, rebuild the
+CSS in app/assets/stylesheets/compiled and commit both:
+
+    npm install
+    npm run build:css
+
+== Production
+
+Set SECRET_KEY_BASE in the environment.
