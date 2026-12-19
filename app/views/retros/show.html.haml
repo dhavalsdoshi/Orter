@@ -24,7 +24,7 @@
           %a.logo{:href => "/", :title => "Ideaboardz"}
             %img{:alt => "Ideaboardz", :src => asset_path("/assets/ideaboardz.png")}/
       .filter
-        %input#search{:placeholder => "&#x1f50d;start typing to filter stickies".html_safe, :type => "text"}/
+        %input#search{:placeholder => "🔍start typing to filter stickies", :type => "text"}/
         .sort
           - if@retrospective.sections.length > 1
             = label_tag("retro[section_id]","View Section")

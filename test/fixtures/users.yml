@@ -1,0 +1,4 @@
+asha:
+  provider: google_oauth2
+  uid: asha@example.com
+  name: asha

@@ -1,0 +1,100 @@
+require File.dirname(__FILE__) + '/../test_helper'
+
+class StickiesTest < ActionDispatch::IntegrationTest
+  setup do
+    @section = sections(:went_well)
+    @point = points(:pairing)
+    @base = "/api/retros/#{retros(:one).id}/Sprint%2012/sections"
+  end
+
+  def test_list
+    get "/retros/Sprint%2012/#{retros(:one).id}/points.json"
+    assert_response :success
+    votes = response.parsed_body.map { |p| [p["message"], p["votes_count"]] }.to_h
+    assert_equal({ "Pairing helped" => 1, "Deploys & rollbacks" => 0 }, votes)
+  end
+
+  # section.js posts without a format, so the response format comes from the Accept header.
+  def test_add
+    assert_difference("@section.points.count", 1) do
+      post "#{@base}/#{@section.id}/points", :params => { :point => { :message => "New idea" } },
+           :headers => { "Accept" => "*/*", "X-Requested-With" => "XMLHttpRequest" }
+    end
+    assert_response :created
+    assert_equal "New idea", response.parsed_body["message"]
+    assert_equal 0, response.parsed_body["votes_count"]
+  end
+
+  def test_add_to_another_boards_section
+    assert_no_difference("Point.count") do
+      post "#{@base}/#{sections(:elsewhere).id}/points.json", :params => { :point => { :message => "x" } }
+    end
+    assert_response :unprocessable_entity
+  end
+
+  def test_edit
+    put "#{@base}/1/points/#{@point.id}", :params => { :point => { :message => "Edited", :oldmessage => "Pairing helped" } }
+    assert_response :success
+    assert_equal "Edited", @point.reload.message
+  end
+
+  def test_edit_with_a_stale_message
+    put "#{@base}/1/points/#{@point.id}", :params => { :point => { :message => "Edited", :oldmessage => "Out of date" } }
+    assert_response :unprocessable_entity
+    assert_equal "Pairing helped", @point.reload.message
+  end
+
+  def test_move_to_another_section
+    put "#{@base}/1/points/#{@point.id}",
+        :params => { :point => { :section_id => sections(:to_improve).id, :oldmessage => "Pairing helped" } }
+    assert_response :success
+    assert_equal sections(:to_improve), @point.reload.section
+  end
+
+  def test_delete
+    delete "#{@base}/1/points/#{@point.id}.json", :params => { :message => "Pairing helped" }
+    assert_response :success
+    assert_not Point.exists?(@point.id)
+    assert Point::Deleted.exists?(@point.id)
+  end
+
+  def test_vote
+    assert_difference("@point.votes.count", 1) { post "#{@base}/#{@section.id}/points/#{@point.id}/votes.json" }
+    assert_response :created
+  end
+
+  def test_vote_for_a_missing_point
+    assert_no_difference("Vote.count") { post "#{@base}/#{@section.id}/points/0/votes.json" }
+    assert_response :unprocessable_entity
+  end
+
+  # The pages send no CSRF token, so these calls have to work without one.
+  def test_changes_work_with_forgery_protection_on
+    ActionController::Base.allow_forgery_protection = true
+    post "#{@base}/#{@section.id}/points.json", :params => { :point => { :message => "New idea" } }
+    assert_response :created
+  ensure
+    ActionController::Base.allow_forgery_protection = false
+  end
+
+  def test_add_a_section
+    assert_difference("retros(:one).sections.count", 1) do
+      post "#{@base}.json", :params => { :name => "Actions", :section => { :name => "Actions" } }
+    end
+    assert_response :success
+  end
+
+  def test_rename_a_section
+    put "/api/retros/#{retros(:one).id}/Sprint%2012/section/#{@section.id}.json",
+        :params => { :old_name => "Went Well", :name => "Good" }
+    assert_response :success
+    assert_equal "Good", @section.reload.name
+  end
+
+  def test_deleted_stickies_can_be_listed_and_restored
+    @point.destroy
+    get "/admin/show_deleted/Sprint%2012/#{retros(:one).id}/devilthegr8"
+    assert_response :success
+    assert_select "td", "Pairing helped"
+  end
+end

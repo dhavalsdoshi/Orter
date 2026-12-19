@@ -1,15 +1,31 @@
 == Set up
 
-1. Make sure your using rubygems 1.8.25
+Needs the Ruby version in .ruby-version, MySQL, and Node.js. Node.js is only used
+to compress JavaScript in assets:precompile and to rebuild the LESS stylesheets.
 
-    rvm rubygems 1.8.25 
+1. Create config/database.yml (see config/database.yml.sample). The app uses MySQL.
 
-2. Create config/database.yml file (you can use config.database.yml.sample)
+2. Install the gems and create the database
+
+    bundle install
+    bin/rails db:setup
 
 3. Run tests
 
-    bundle exec rake test:units
+    bin/rails test
 
 == Start
 
-bundle exec ruby script/server
+    bin/rails server
+
+== Stylesheets
+
+The LESS sources are in app/assets/stylesheets/less. After changing one, rebuild the
+CSS in app/assets/stylesheets/compiled and commit both:
+
+    npm install
+    npm run build:css
+
+== Production
+
+Set SECRET_KEY_BASE in the environment.

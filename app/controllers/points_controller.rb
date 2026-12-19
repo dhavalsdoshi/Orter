@@ -35,7 +35,7 @@ class PointsController < ApplicationController
     params[:point].delete(:oldmessage)
     #point_params = params[:point]
     #point_params[:message] = CGI.escapeHTML(point_params[:message])
-    if point.update_attributes(point_params)
+    if point.update(point_params)
       delete_cache_for(point)
       head :ok
     else
