@@ -1,9 +1,9 @@
-# Used by docker-compose.yml through DATABASE_CONFIG. The password is for the local
-# development container only.
+# Used by docker-compose.yml and the GitHub tests workflow, through DATABASE_CONFIG.
+# The password is only for those throwaway databases.
 default: &default
   adapter: mysql2
   encoding: utf8mb4
-  host: db
+  host: <%= ENV.fetch("DATABASE_HOST", "db") %>
   username: root
   password: orter
 

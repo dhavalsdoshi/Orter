@@ -1,0 +1,57 @@
+name: Tests
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
+
+# A new push to a pull request replaces the run that is still going.
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+
+    services:
+      mysql:
+        # Same version as production and docker-compose.yml.
+        image: mysql:5.7.31
+        env:
+          MYSQL_ROOT_PASSWORD: orter
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -porter"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+
+    env:
+      RAILS_ENV: test
+      DATABASE_CONFIG: config/database.docker.yml
+      DATABASE_HOST: 127.0.0.1
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install the MySQL client library
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libmysqlclient-dev
+
+      # Reads the version from .ruby-version, then installs and caches the gems.
+      - uses: ruby/setup-ruby@v1
+        with:
+          bundler-cache: true
+
+      - name: Create the database
+        run: bin/rails db:create db:schema:load
+
+      - name: Run the tests
+        run: bin/rails test
