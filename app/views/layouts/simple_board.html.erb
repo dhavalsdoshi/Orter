@@ -1,0 +1,6 @@
+<%# FAQ pages: the site layout, with the page's content in a narrow column. %>
+<% content_for :no_menu, true %>
+<% content_for :page_content do %>
+  <main class="page"><%= yield %></main>
+<% end %>
+<%= render template: "layouts/site" %>

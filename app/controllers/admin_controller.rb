@@ -1,4 +1,5 @@
 class AdminController < ApplicationController
+  layout 'site'
 
   def deleted_points
     if params[:retro_id].present?

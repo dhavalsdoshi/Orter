@@ -1,63 +1,68 @@
-// This is a manifest file that'll be compiled into including all the files listed below.
-// Add new JavaScript/Coffee code in separate files in this directory and they'll automatically
-// be included in the compiled file accessible from http://example.com/assets/application.js
-// It's not advisable to add code directly here, but if you do, it'll appear at the bottom of the
-// the compiled file.
-//= require jquery.tools.min.js
-//= require analytics
+// The "Create my own IdeaBoard" form on the home page.
 
-$(document).ready(function() {
-  $('.formContainer form').validator(
-      {inputEvent: "blur", errorInputEvent:"blur"}
-  );
+$(function () {
+  var form = $('.formContainer form');
 
-  $(".formContainer").hide();
-  $(".flip").click(function(e) {
-    $(".formContainer").show("slow");
-    $(".formContainer").parents(".sideNote").expose({
-      onClose: function() {
-        $(".formContainer").hide("slow");
-        $(".error").hide("slow");
-      }
+  // Each required field carries its own message in data-message, shown under the field.
+  var check = function (input) {
+    var field = $(input);
+    var messageId = input.id + 'Error';
+    var valid = input.disabled || input.checkValidity();
+    $('#' + messageId).remove();
+    if (valid) {
+      field.removeClass('invalid').removeAttr('aria-invalid aria-describedby');
+    } else {
+      field.addClass('invalid').attr({ 'aria-invalid': 'true', 'aria-describedby': messageId });
+      $('<div class="fieldError" role="alert"></div>').attr('id', messageId).text(field.attr('data-message')).insertAfter(field);
+    }
+    return valid;
+  };
+
+  form.on('blur', 'input[required]', function () { check(this); });
+  form.on('input', 'input.invalid', function () { check(this); });
+
+  form.on('submit', function (e) {
+    var firstInvalid = null;
+    form.find('input[required]').each(function () {
+      if (!check(this) && !firstInvalid) { firstInvalid = this; }
     });
-    e.preventDefault();
+    if (firstInvalid) {
+      e.preventDefault();
+      firstInvalid.focus();
+      return;
+    }
+    $a.trackEvent('board', 'create', $('#name').val());
+    $a.trackEvent('board', 'template', $('#NumberOfSections option:selected').text() + '-' + $('#NumberOfSections option:selected').val());
   });
 
   var boardTemplates = {
     "Pros and Cons": ["Pros", "Cons"],
-    "Todos":["Todos"],
+    "Todos": ["Todos"],
     "Six thinking hats": ["Blue - Process", "White - Facts", "Red - feelings",
       "Green - Creativity", "Yellow - Benefits", "Black - Cautions"],
     "Star Fish Retrospective": ["Keep Doing", "Start Doing", "Stop Doing", "Less of", "More of", "Action Items"],
     "Retrospective": ["What went well", "What can be improved", "Action Items"]
   };
 
-  var changeNumberOfSections = function(e) {
+  // Show one title box per section. A template also fills in its section titles.
+  var changeNumberOfSections = function (e) {
     var numberOfSections = $(e.currentTarget).val();
-    $("#sectionWrapper input").removeAttr("disabled");
-    $("#sectionWrapper input").show();
-    $("#sectionWrapper input:gt(" + (numberOfSections - 1) + ")").attr("disabled", "disabled");
-    $("#sectionWrapper input:gt(" + (numberOfSections - 1) + ")").hide();
+    var inputs = $('#sectionWrapper input');
+    inputs.prop('disabled', false).show();
+    inputs.slice(numberOfSections).prop('disabled', true).hide().each(function () { check(this); });
 
-    var selectedSection = $(e.currentTarget).children("option:selected").text();
-    if(boardTemplates[selectedSection]){
-      var sectionNames = boardTemplates[selectedSection];
-      $.each(sectionNames, function(index, sectionName){
-        $("#sectionWrapper input:eq("+index+")").val(sectionName);
+    var selectedSection = $(e.currentTarget).children('option:selected').text();
+    if (boardTemplates[selectedSection]) {
+      $.each(boardTemplates[selectedSection], function (index, sectionName) {
+        inputs.eq(index).val(sectionName);
+        check(inputs[index]);
       });
     }
   };
 
-  $.each(boardTemplates, function(name, sections) {
-    $('#NumberOfSections')
-      .prepend($("<option></option>")
-      .attr("value",sections.length)
-      .text(name));
+  $.each(boardTemplates, function (name, sections) {
+    $('#NumberOfSections').prepend($('<option></option>').attr('value', sections.length).text(name));
   });
 
-  $("#NumberOfSections").change(changeNumberOfSections).change();
-  $(".formContainer form").submit(function(){
-    $a.trackEvent('board', 'create', $('#name').val());
-    $a.trackEvent('board', 'template', $('#NumberOfSections option:selected').text()+'-'+$('#NumberOfSections option:selected').val());
-  });
+  $('#NumberOfSections').on('change', changeNumberOfSections).trigger('change');
 });

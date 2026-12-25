@@ -5,8 +5,8 @@ class ContributorsPageTest < ActionDispatch::IntegrationTest
     get '/developers.html'
 
     assert_response :success
-    assert_select 'link[rel=stylesheet][href^="/assets/contributors-"][href$=".css"]'
+    assert_select 'link[rel=stylesheet][href^="/assets/site-"][href$=".css"]'
     assert_select 'img[src^="/assets/contributors/images/anay-"]'
-    assert_select 'img[src^="/assets/ideaboardz-"]'
+    assert_select '.devList li', 16
   end
 end

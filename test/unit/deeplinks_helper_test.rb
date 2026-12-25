@@ -3,39 +3,29 @@ require File.dirname(__FILE__) + '/../test_helper'
 class DeeplinksHelperTest < ActiveSupport::TestCase
   include DeeplinksHelper
 
-  def test_get_rows_for_sections_when_no_sections
-    assert_equal [], get_rows_for_sections([])
+  def test_one_section_takes_the_full_width
+    assert_equal "cols-1", section_columns_class(1)
   end
 
-  def test_get_rows_for_sections_when_one_row
-    assert_equal [[1, 2, 3]], get_rows_for_sections((1..3).to_a)
-    assert_equal [[1]], get_rows_for_sections((1..1).to_a)
+  def test_two_or_four_sections_sit_in_pairs
+    assert_equal "cols-2", section_columns_class(2)
+    assert_equal "cols-2", section_columns_class(4)
   end
 
-  def test_get_rows_for_sections_when_two_rows
-    row_one, row_two = get_rows_for_sections((1..6).to_a)
-    assert_equal [1, 2, 3], row_one
-    assert_equal [4, 5, 6], row_two
+  def test_other_counts_sit_in_rows_of_three
+    assert_equal "cols-3", section_columns_class(3)
+    assert_equal "cols-3", section_columns_class(6)
+    assert_equal "cols-3", section_columns_class(9)
   end
 
-  def test_get_rows_for_four_sections
-    row_one, row_two = get_rows_for_sections((1..4).to_a)
-    assert row_one == [1, 2]
-    assert row_two == [3, 4]
+  def test_a_lone_last_section_is_avoided
+    assert_equal "cols-3 tail-pairs", section_columns_class(7)
+    assert_equal "cols-3 tail-pairs", section_columns_class(10)
   end
 
-  def test_get_rows_for_seven_sections
-    row_one, row_two, row_three = get_rows_for_sections((1..7).to_a)
-    assert_equal row_one, [1, 2, 3]
-    assert_equal row_two, [4, 5]
-    assert_equal row_three, [6, 7]
-  end
-
-  def test_get_rows_for_ten_sections
-    row_one, row_two, row_three, row_four = get_rows_for_sections((1..10).to_a)
-    assert_equal row_one, [1, 2, 3]
-    assert_equal row_two, [4, 5, 6]
-    assert_equal row_three, [7, 8]
-    assert_equal row_four, [9, 10]
+  def test_sticky_colours_repeat_every_six_sections
+    assert_equal "yellow", get_sticky_color(0)
+    assert_equal "blue", get_sticky_color(5)
+    assert_equal "yellow", get_sticky_color(6)
   end
 end

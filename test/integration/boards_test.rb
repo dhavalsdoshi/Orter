@@ -52,15 +52,18 @@ class BoardsTest < ActionDispatch::IntegrationTest
     assert_select ".section", 2
     assert_select ".sectionTitle", "Went Well"
     assert_select "textarea[data-board-id=?]", retros(:one).id.to_s
-    assert_select "#search[placeholder=?]", "\u{1f50d}start typing to filter stickies"
+    assert_select "#search[placeholder=?]", "Start typing to filter stickies"
     assert_select "select#sortBy option", 2
   end
 
+  # Phones get the same responsive board as everyone else.
   def test_show_on_a_phone
     get "/for/Sprint%2012/#{retros(:one).id}", :headers => { "User-Agent" => IPHONE }
     assert_response :success
-    assert_select "body[data-id=?][data-name=?]", retros(:one).id.to_s, "Sprint 12"
-    assert_match "{{ sectionName }}", response.body
+    assert_select "meta[name=viewport]"
+    assert_select ".section", 2
+    assert_select "#search"
+    assert_select "script[src^=?]", "/assets/board-"
   end
 
   def test_show_as_json

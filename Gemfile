@@ -17,8 +17,6 @@ gem 'omniauth-rails_csrf_protection'
 
 gem 'sprockets-rails'
 gem 'terser'
-gem 'haml'
-gem 'jquery-rails'
 
 gem 'rack-timeout'
 

@@ -1,0 +1,9 @@
+<% content_for :title, "IdeaBoardz - My Boardz" %>
+<main class="page">
+  <h1>My Boardz</h1>
+  <ul>
+    <% @retros.each do |retro| %>
+      <li><%= link_to CGI.unescapeHTML(retro.name.to_s), retro_for_path(:name => retro.name, :id => retro.id) %></li>
+    <% end %>
+  </ul>
+</main>

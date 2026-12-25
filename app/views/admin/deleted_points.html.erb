@@ -1,0 +1,24 @@
+<% content_for :title, "IdeaBoardz - Deleted stickies" %>
+<% content_for :no_menu, true %>
+<% content_for :no_footer, true %>
+<main class="page">
+  <h1>Deleted Sticky</h1>
+  <table class="adminTable">
+    <thead>
+      <tr>
+        <th>Message</th>
+        <th>Section</th>
+        <th>Click to restore</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% Array(@points).each do |point| %>
+        <tr>
+          <td><%= point.message %></td>
+          <td><%= Section.find(point.section_id).name %></td>
+          <td><a href="/admin/restore_deleted/<%= point.id %>">Restore</a></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</main>

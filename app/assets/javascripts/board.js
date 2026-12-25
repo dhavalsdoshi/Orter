@@ -1,0 +1,10 @@
+// The board page.
+//= require jquery.min
+//= require jquery-ui.min
+//= require analytics
+//= require util
+//= require editable_sticky
+//= require sticky
+//= require section
+//= require touch_drag
+//= require menu

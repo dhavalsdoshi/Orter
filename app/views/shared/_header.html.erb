@@ -1,0 +1,41 @@
+<header class="siteHeader">
+  <div class="wrap">
+    <a class="logoLink" href="/" title="IdeaBoardz home"><%= render 'shared/logo' %></a>
+    <% if menu %>
+      <nav class="siteNav" aria-label="Main">
+        <% if @user %>
+          <span class="welcome">Welcome <%= @user.name.to_s.capitalize %></span>
+          <details class="navMenu">
+            <summary>My Boardz</summary>
+            <ul class="navPanel">
+              <% boards = @user.retros.select(&:name) %>
+              <% boards.each do |retro| %>
+                <li>
+                  <%= link_to CGI.unescapeHTML(retro.name), retro_for_path(:name => retro.name, :id => retro.id), :class => "redirectToBoard" %>
+                  <button type="button" class="removeBoardFromFav" data-board-name="<%= retro.name %>" data-board-id="<%= retro.id %>" aria-label="Remove <%= CGI.unescapeHTML(retro.name) %> from My Boardz" title="Remove from My Boardz">&times;</button>
+                </li>
+              <% end %>
+              <% if boards.empty? %>
+                <li class="empty">No boards yet</li>
+              <% end %>
+            </ul>
+          </details>
+        <% end %>
+        <% if @retrospective %>
+          <details class="navMenu">
+            <summary>Export</summary>
+            <ul class="navPanel">
+              <li><%= link_to 'PDF', export_path(:id => @retrospective.id, :name => @retrospective.name, :format => 'pdf'), :target => '_blank' %></li>
+              <li><%= link_to 'Excel', export_path(:id => @retrospective.id, :name => @retrospective.name, :format => 'xls'), :target => '_blank' %></li>
+            </ul>
+          </details>
+        <% end %>
+        <% if @user %>
+          <a class="navLink" href="<%= signout_path %>">Logout</a>
+        <% else %>
+          <%= button_to 'Login', '/auth/google_oauth2', :class => 'login' %>
+        <% end %>
+      </nav>
+    <% end %>
+  </div>
+</header>

@@ -1,9 +1,11 @@
-class SiteController< ApplicationController
-    def tnc
-        render :tnc
-    end
+class SiteController < ApplicationController
+  layout 'site'
 
-    def developers
-        render :developers, :layout => false
-    end
+  def tnc
+    render :tnc
+  end
+
+  def developers
+    render :developers
+  end
 end

@@ -1,71 +1,62 @@
-jQuery.extend( {
-    isHtmlEncoded: function(str) {
-        if(str == null) { return false; }
-        if(str.search(/&amp;/g) != -1 || str.search(/&lt;/g) != -1 || str.search(/&gt;/g) != -1|| str.search(/&#39;/g) != -1)
-            return true;
-        else
-            return false;
-    },
+// Helpers for sticky text, and the board's filter and sort controls.
 
-    htmlDecode: function(str) {
-        if($.isHtmlEncoded(str))
-            return str.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&#39;/g, '\'');
-        return str;
-    },
+jQuery.extend({
+  isHtmlEncoded: function (str) {
+    if (str == null) { return false; }
+    return /&amp;|&lt;|&gt;|&#39;/.test(str);
+  },
 
-    htmlEncode: function(str) {
-        if(!$.isHtmlEncoded(str))
-            return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/'/g, '&#39;');
-        return str;
-    }
-});
+  htmlDecode: function (str) {
+    if ($.isHtmlEncoded(str))
+      return str.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&#39;/g, '\'');
+    return str;
+  },
 
-$.extend($.expr[':'], {
-  'containsi': function(elem, i, match, array)
-  {
-    return (elem.textContent || elem.innerText || '').toLowerCase()
-    .indexOf((match[3] || "").toLowerCase()) >= 0;
+  htmlEncode: function (str) {
+    if (!$.isHtmlEncoded(str))
+      return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/'/g, '&#39;');
+    return str;
   }
 });
 
 var $U = {};
-$U.filterStickies = function(){
-  var text = $('#search').val();
-  if(text.length > 0){
-    $('div.sticky:not(:containsi("'+ text +'"))').hide();
-    $('div.sticky:containsi("'+ text +'")').show();
-  }
-  else { //TODO: remove hack - had to put this condition for safari - empty text was creating and issue with selector
-    $('div.sticky').show();
-  }
+
+// Shows only the stickies whose text contains what is typed in the search box.
+$U.filterStickies = function () {
+  var text = String($('#search').val() || '').toLowerCase();
+  $('.points .sticky').each(function () {
+    var matches = text.length === 0 || (this.textContent || '').toLowerCase().indexOf(text) >= 0;
+    $(this).toggle(matches);
+  });
 };
 
-$U.filterSection= function(){
-    var $retroSectionId = $('#retro_section_id');
-    if($retroSectionId.length >0){
+// Shows one section, or all of them, as chosen in "View Section".
+$U.filterSection = function () {
+  var $retroSectionId = $('#retro_section_id');
+  if ($retroSectionId.length > 0) {
     var filterSectionId = $retroSectionId.val();
-    if(filterSectionId){
+    if (filterSectionId) {
       $('.section').hide();
-      $("#section"+filterSectionId).addClass("filtered full").show();
-    }
-    else{
-      $('.section.filtered').removeClass("full");
+      $('#section' + filterSectionId).addClass('filtered full').show();
+    } else {
+      $('.section.filtered').removeClass('full');
       $('.section').show();
     }
   }
 };
 
-$U.sortStickies= function(){
-  if($('#sortBy').val() == "votes") {
-    $('.section').each(function() {
-      $(this).find('.sticky').tsort('.voteCount .count', {order:"desc"});
-    });
-  }
-  else {
-    $('.section').each(function() {
-      $(this).find('.sticky').tsort({attr:"data-id", order:"asc"});
-    });
-  }
-};
+// Orders the stickies in each section by votes (most first) or by when they were created.
+$U.sortStickies = function () {
+  var byVotes = $('#sortBy').val() == 'votes';
+  var votes = function (sticky) { return parseInt($(sticky).find('.voteCount .count').text(), 10) || 0; };
+  var id = function (sticky) { return parseInt($(sticky).attr('data-id'), 10) || 0; };
 
-//var $urls = {};
+  $('.section .points').each(function () {
+    var current = $(this).children('.sticky').get();
+    var sorted = current.slice().sort(function (a, b) {
+      return byVotes ? votes(b) - votes(a) : id(a) - id(b);
+    });
+    var changed = sorted.some(function (sticky, i) { return sticky !== current[i]; });
+    if (changed) { $(this).append(sorted); }
+  });
+};

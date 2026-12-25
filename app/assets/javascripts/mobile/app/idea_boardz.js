@@ -1,1 +1,0 @@
-var IdeaBoardz = $.extend({}, IdeaBoardz || {});

@@ -1,0 +1,85 @@
+<% content_for :body_class, "home" %>
+<% content_for :head do %>
+  <meta property="og:image" content="<%= image_url("ideaboardzSquare.png") %>">
+<% end %>
+
+<section class="hero">
+  <div class="wrap heroGrid">
+    <div class="heroText">
+      <h1>Brainstorm, retrospect, collaborate</h1>
+      <ol class="howSteps" aria-label="How">
+        <li><span class="stepNumber" aria-hidden="true">1</span><a href="#create">Create my own IdeaBoard</a></li>
+        <li><span class="stepNumber" aria-hidden="true">2</span>Share the url</li>
+      </ol>
+      <p class="testDrive"><strong>Test Drive...</strong>Lets take it for a <a href="/for/test/2">Spin!</a></p>
+    </div>
+
+    <div class="createCard" id="create">
+      <h2>Create my own IdeaBoard</h2>
+      <% if flash[:error].present? %>
+        <h4 class="error"><%= flash[:error] %></h4>
+      <% end %>
+      <div class="formContainer">
+        <% number_of_sections = 10 %>
+        <%= form_tag({:controller => :retros}, {:method => "post", :novalidate => ""}) do %>
+          <%= label_tag(:name, "Name *") %>
+          <%= text_field_tag(:name, "", :required => "required", :pattern => "^[^.]*$", "data-message" => "Please provide name without . character") %>
+          <%= label_tag(:description, "Description *") %>
+          <%= text_field_tag(:description, "", :required => "required", "data-message" => "Please fill in a description") %>
+          <%= label_tag(:numberOfSections, "Format") %>
+          <%= select_tag(:numberOfSections, options_for_select((1..number_of_sections).map { |v| [pluralize(v, " Section"), v] }, {}), :id => "NumberOfSections") %>
+          <%= label_tag(:sectionname0, "Section Title *") %>
+          <div id="sectionWrapper">
+            <% (0..number_of_sections - 1).each do |number| %>
+              <%= text_field_tag("sectionname#{number}", "", :required => "required", "data-message" => "Please fill in a section name", "aria-label" => "Section #{number + 1} title") %>
+            <% end %>
+          </div>
+          <%= recaptcha_tags(display: {theme: 'white'}) %>
+          <%= label_tag :are_terms_accepted do %>
+            By creating this board, I agree to the <br>
+            <%= link_to "Terms and Conditions.", "/terms", { target: "_blank" } %>
+          <% end %>
+          <%= submit_tag("Create") %>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</section>
+
+<main class="wrap homeSections">
+  <section class="what">
+    <h2>How does it look</h2>
+    <%= image_tag "board-preview.png", :alt => "An IdeaBoard with three sections of notes", :class => "lookShot", :width => 1440, :height => 900 %>
+  </section>
+
+  <div>
+    <section class="why">
+      <h2>Why?</h2>
+      <ul class="whyList">
+        <li>Add ideas at any time.</li>
+        <li>Brainstorm across oceans.</li>
+        <li>Export as PDF or Xls.</li>
+      </ul>
+    </section>
+
+    <section class="feedback">
+      <h2>Feedback</h2>
+      <ul>
+        <li><a class="button" href="http://twitter.com/home/?status=@ideaboardz" title="Feedback" target="_blank">via Twitter</a></li>
+        <li><a class="button" href="/for/feedback/1" title="Feedback">via Board</a></li>
+      </ul>
+      <p class="bestViewed">
+        Best viewed on
+        <a href="http://www.google.com/chrome" target="_blank" title="download chrome">chrome</a>,
+        <a href="http://www.mozilla.com/en-US/" target="_blank" title="download firefox">firefox</a>
+        or
+        <a href="http://www.apple.com/safari/download/" target="_blank" title="download safari">safari</a>
+      </p>
+      <p class="count"><b><%= number_with_delimiter(Point.count) %></b> Ideaz on <b><%= number_with_delimiter(Retro.count) %></b> Boardz</p>
+    </section>
+  </div>
+</main>
+
+<% content_for :scripts do %>
+  <%= javascript_include_tag "home" %>
+<% end %>

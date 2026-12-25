@@ -1,60 +1,55 @@
-var EditableSticky = function(sticky) {
+// The window that opens when a sticky is clicked: edit its text, vote it up or delete it.
+var EditableSticky = function (sticky) {
   this.sticky = sticky;
-  this.dialog = $('#largeStickyDialog').dialog();
+  this.dialog = $('#largeStickyDialog');
 };
 
-//function htmlDecode(input){
-//  var e = document.createElement('div');
-//  e.innerHTML = input;
-//  return e.childNodes.length === 0 ? "" : e.childNodes[0].nodeValue;
-//}
+EditableSticky.COLOURS = 'yellow orange green purple aqua blue';
 
 EditableSticky.prototype.show = function () {
   var thisSticky = this;
   var colorOfSticky = this.sticky.element.parents('.section').attr('data-color');
-  var uiDialog = this.dialog.parent('.ui-widget-content');
-  uiDialog.removeClass(uiDialog.attr('class').split(/\s+/).pop())
-      .addClass(colorOfSticky);
+  this.dialog.closest('.ui-dialog').removeClass(EditableSticky.COLOURS).addClass(colorOfSticky);
 
   this.dialog.find('.stickyText').val(this.sticky.decodedText());
   this.dialog.find('.voteCountContainer .count').html(this.sticky.votes);
-  this.dialog.find('.removeStickyButton').unbind('click').click(
-      function () {
-        if (confirm("Do you want to delete this sticky?")) {
-          thisSticky.sticky.remove();
-          thisSticky.dialog.dialog('close');
-        }
-      });
-  this.dialog.find("textarea").unbind('blur').blur(function () {
-    thisSticky.edit_message($.trim($(this).val()));
+  this.dialog.find('.removeStickyButton').off('click').on('click', function () {
+    if (confirm("Do you want to delete this sticky?")) {
+      thisSticky.sticky.remove();
+      thisSticky.dialog.dialog('close');
+    }
   });
-  this.dialog.find('.voteStickyButton').unbind('click').click(function () {
+  this.dialog.find('textarea').off('blur').on('blur', function () {
+    thisSticky.edit_message(String($(this).val()).trim());
+  });
+  this.dialog.find('.voteStickyButton').off('click').on('click', function () {
     thisSticky.upVote();
   });
-  this.dialog.dialog('option','beforeClose',function(){
-    thisSticky.dialog.find("textarea").blur();
+  this.dialog.dialog('option', 'beforeClose', function () {
+    thisSticky.dialog.find('textarea').trigger('blur');
   });
   this.dialog.dialog('open');
 };
 
-EditableSticky.prototype.edit_message = function(value) {
+EditableSticky.prototype.edit_message = function (value) {
   var thisSticky = this;
-  var oldmessage = this.sticky.text
+  var oldmessage = this.sticky.text;
+  // Closing the window blurs the text box a second time; there is nothing to save if the text is unchanged.
+  if (value === oldmessage || value === this.sticky.decodedText()) { return; }
   this.sticky.update(value);
   this.dialog.find('.stickyUpdated').text('Updating...').addClass('show');
-  this.sticky.edit({'message': value, 'oldmessage': oldmessage}, function(result) {
+  this.sticky.edit({ 'message': value, 'oldmessage': oldmessage }, function () {
     thisSticky.dialog.find('.stickyUpdated').text('Updated');
-    setTimeout(function(){thisSticky.dialog.find('.stickyUpdated').removeClass('show');}, 2000);
+    setTimeout(function () { thisSticky.dialog.find('.stickyUpdated').removeClass('show'); }, 2000);
   });
 };
 
-
-EditableSticky.prototype.upVote = function(){
+EditableSticky.prototype.upVote = function () {
   var thisSticky = this;
   this.dialog.find('.voteUpdated').text('Updating...').addClass('show');
-  this.sticky.edit_vote(this.sticky.votes + 1, function(result){
+  this.sticky.edit_vote(this.sticky.votes + 1, function () {
     $('.count', thisSticky.dialog).text(thisSticky.sticky.votes);
     $('.voteUpdated', thisSticky.dialog).text('Updated');
-    setTimeout(function(){$('.voteUpdated', thisSticky.dialog).removeClass('show');}, 2000);
+    setTimeout(function () { $('.voteUpdated', thisSticky.dialog).removeClass('show'); }, 2000);
   });
 };

@@ -8,7 +8,7 @@ class SessionsTest < ActionDispatch::IntegrationTest
     newcomer = User.new(:uid => "new@example.com", :name => "new")
     assert_difference("User.count", 1) { 2.times { sign_in_as newcomer } }
     get "/"
-    assert_select "#menu", /Welcome\s+New/
+    assert_select ".siteNav", /Welcome\s+New/
   end
 
   def test_signing_in_returns_to_the_board
@@ -25,7 +25,7 @@ class SessionsTest < ActionDispatch::IntegrationTest
   # OmniAuth 2 only starts a sign-in from a POST, so the menu has to render a form.
   def test_login_is_a_form_post
     get "/"
-    assert_select "#menu form[method=post][action=?]", "/auth/google_oauth2"
+    assert_select ".siteNav form[method=post][action=?]", "/auth/google_oauth2"
     get "/signin"
     assert_redirected_to "/"
   end
@@ -35,7 +35,7 @@ class SessionsTest < ActionDispatch::IntegrationTest
     get "/signout"
     assert_response :redirect
     get "/"
-    assert_select "#menu", :text => /Welcome/, :count => 0
+    assert_select ".siteNav", :text => /Welcome/, :count => 0
   end
 
   def test_opened_boards_are_remembered_and_can_be_removed
@@ -43,7 +43,7 @@ class SessionsTest < ActionDispatch::IntegrationTest
     get "/for/Sprint%2012/#{retros(:one).id}"
     assert_equal [retros(:one)], users(:asha).retros.to_a
     get "/"
-    assert_select ".redirectToBoard a", "Sprint 12"
+    assert_select "a.redirectToBoard", "Sprint 12"
 
     post "/retros/#{retros(:one).id}/remove_from_my_board.json"
     assert_response :success

@@ -8,12 +8,11 @@ Section.prototype.addSticky = function (stickyText, boardId, boardName) {
   $a.trackEvent('point', 'create', "section-" + thisSection.id);
   $.ajax({
     url: "/api/retros/" + encodeURIComponent(boardId) + "/" + encodeURIComponent(boardName) + "/sections/" + encodeURIComponent(thisSection.id) + "/points",
-    data:
-        {
-          point: {
-            message: stickyText
-          }
-        },
+    data: {
+      point: {
+        message: stickyText
+      }
+    },
     type: "POST",
     success: function (result) {
       thisSection.attachSticky(result);
@@ -33,49 +32,46 @@ Section.prototype.getDom = function () {
 
 Section.prototype.setupEvents = function () {
   var thisSection = this;
-  var showAddSticky = function () {
-    var addStickyForm = thisSection.getDom().find(".addStickyForm");
-    var textInputArea = addStickyForm.find('textarea');
-    addStickyForm.show('slow');
-    textInputArea.focus();
-  };
-  this.getDom().find('.addStickyButton').click(function () {
-    showAddSticky();
-  });
-  var addStickyForm = this.getDom().find(".addStickyForm");
+  var addStickyForm = this.getDom().find('.addStickyForm');
   var textInputArea = addStickyForm.find('textarea');
-  textInputArea.keypress(function (e) {
-    if (e.keyCode == 13) {
-      addStickyForm.hide('slow');
-      var text = $(this).val().trim();
-      var boardName = this.attributes["data-board-name"].value;
-      var boardId = this.attributes["data-board-id"].value;
-      addStickyTo(thisSection.id, text, boardId, boardName);
-      return;
-    }
-    if (e.keyCode == 27) {
-      addStickyForm.hide('slow');
-    }
-  });
-  textInputArea.blur(function () {
-    addStickyForm.hide('slow');
-    var text = $(this).val().trim();
-    var boardName = this.attributes["data-board-name"].value;
-    var boardId = this.attributes["data-board-id"].value;
-    addStickyTo(thisSection.id, text, boardId, boardName);
-  });
 
-  var addStickyTo = function (sectionId, stickyText, boardId, boardName) {
+  var addStickyTo = function (stickyText, boardId, boardName) {
     if (stickyText.length > 0) {
       $('.stickyText').val("");
-      thisSection.addSticky(stickyText, boardId , boardName);
+      thisSection.addSticky(stickyText, boardId, boardName);
     }
   };
+  var addFromTextArea = function (textArea) {
+    addStickyTo(String($(textArea).val()).trim(), textArea.getAttribute('data-board-id'), textArea.getAttribute('data-board-name'));
+  };
+
+  this.getDom().find('.addStickyButton').on('click', function () {
+    addStickyForm.show('slow');
+    textInputArea.trigger('focus');
+  });
+
+  // Enter adds the sticky, Escape closes the box. Leaving the box also adds what was typed.
+  textInputArea.on('keydown', function (e) {
+    if (e.originalEvent && e.originalEvent.isComposing) { return; }
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      addStickyForm.hide('slow');
+      addFromTextArea(this);
+      return;
+    }
+    if (e.key === 'Escape') {
+      addStickyForm.hide('slow');
+    }
+  });
+  textInputArea.on('blur', function () {
+    addStickyForm.hide('slow');
+    addFromTextArea(this);
+  });
 };
 
 var Ideaboardz = function () {
   var that = this;
-  var sections = new Array();
+  var sections = [];
   this.init = function () {
     fillSectionsAndAttachEvents();
     that.refreshSections();
@@ -83,69 +79,63 @@ var Ideaboardz = function () {
 
   var fillSectionsAndAttachEvents = function () {
     $('.section').each(function () {
-      var section = $(this);
-      var sectionObject = new Section(section);
+      var sectionObject = new Section($(this));
       sectionObject.setupEvents();
       sections.push(sectionObject);
     });
   };
+
   var findSectionBy = function (id) {
-    return _.find(sections, function (section) {
-      return section.id == id
+    return sections.find(function (section) {
+      return section.id == id;
     });
   };
 
   var displaySectionPoints = function (data) {
-    var allPoints = [];
     if (data) {
       removePointHtmlIfNotInData(data);
     }
-    for (var pointIndex in data) {
-      var point = data[pointIndex];
+    (data || []).forEach(function (point) {
       if (!isAlreadyExisting(point)) {
         var section = findSectionBy(point.section_id);
-        section.attachSticky(point);
+        if (section) { section.attachSticky(point); }
       } else {
         updateSticky(point);
       }
-      allPoints.push(point);
-    }
+    });
 
     $U.filterStickies();
     $U.sortStickies();
-    setTimeout(that.refreshSections, 10000)
+    setTimeout(that.refreshSections, 10000);
   };
 
+  // Stop asking the server for changes while the tab is hidden.
   var shouldPoll = true;
   document.addEventListener('visibilitychange', function () {
-     if(document.hidden){
-      shouldPoll = false;
-     } else {
-      shouldPoll = true;
-     };
+    shouldPoll = !document.hidden;
   });
 
   var allPointsOnBoard = function () {
-    return _.map($('.points .sticky'), function (dom) {
-      return new Sticky($(dom))
+    return $('.points .sticky').get().map(function (dom) {
+      return new Sticky($(dom));
     });
   };
 
   var updateSticky = function (point) {
-    var stickyToUpdate = _.find(allPointsOnBoard(), function (sticky) {
-      return sticky.id == point.id && sticky.sectionId() == point.section_id
+    var stickyToUpdate = allPointsOnBoard().find(function (sticky) {
+      return sticky.id == point.id && sticky.sectionId() == point.section_id;
     });
-    stickyToUpdate.update(point.message, point.votes_count);
+    if (stickyToUpdate) { stickyToUpdate.update(point.message, point.votes_count); }
   };
 
   var removePointHtmlIfNotInData = function (allPointsFromServer) {
-    var stickiesToBeDeleted = _.filter(allPointsOnBoard(), function (sticky) {
-      var pointOnBoard = _.find(allPointsFromServer, function (pointFromServer) {
-        return sticky.id == pointFromServer.id && sticky.sectionId() == pointFromServer.section_id
+    allPointsOnBoard().filter(function (sticky) {
+      return !allPointsFromServer.some(function (pointFromServer) {
+        return sticky.id == pointFromServer.id && sticky.sectionId() == pointFromServer.section_id;
       });
-      return pointOnBoard === undefined;
+    }).forEach(function (sticky) {
+      sticky.removeFromDom();
     });
-    _.invoke(stickiesToBeDeleted, "removeFromDom");
   };
 
   var isAlreadyExisting = function (point) {
@@ -153,73 +143,68 @@ var Ideaboardz = function () {
   };
 
   this.refreshSections = function () {
-    if(shouldPoll){
+    if (shouldPoll) {
       var retroId = $('meta[name="retroId"]').attr('content');
       var retroName = $('meta[name="retroName"]').attr('content');
       $.ajax({
         url: "/retros/" + encodeURIComponent(retroName) + "/" + retroId + "/points.json",
         dataType: 'json',
         success: displaySectionPoints,
-        error: function(){
-          setTimeout(that.refreshSections,15000)
+        error: function () {
+          setTimeout(that.refreshSections, 15000);
         },
         timeout: 9000
       });
     } else {
-      setTimeout(that.refreshSections, 10000)
+      setTimeout(that.refreshSections, 10000);
     }
-
   };
 };
 
-$(document).ready(function() {
-    var ideaBoardz = new Ideaboardz();
-    ideaBoardz.init();
-    $('#largeStickyDialog').dialog({
-        autoOpen: false,
-        height: 255,
-        width: 350,
-        modal: true,
-        closeOnEscape: true,
-        open: function(event, ui) {
-            $(this).closest(".ui-dialog")
-                    .find(".ui-dialog-titlebar-close")
-                    .addClass("stickyClose fas fa-times");
-            $('.ui-widget-overlay').bind('click', function() {
-                $("#largeStickyDialog").dialog('close');
-            });
-        }
-    });
-    $('#sortBy').change($U.sortStickies).change();
-    $('#sortBy').change(function(){
-        $a.trackEvent('board', 'sortBy', $('#sortBy').val());
-    });
-    $('#search').keyup($U.filterStickies);
-    $('#search').blur(function(){
-        var searchTerm = $('#search').val();
-        if(searchTerm.length > 0) $a.trackEvent('board', 'search', searchTerm);
-    });
-    $('#retro_section_id').change($U.filterSection).change();
-    $('#retro_section_id').change(function(){
-       $a.trackEvent('board', 'filterSection', $( "#retro_section_id option:selected" ).text());
-    });
-    $("#pdfExport,#excelExport").click(
-      function(){$a.trackEvent('board', $(this).attr('id'),window.location.pathname.replace('/for/','') );
-    });
-    $('.section').droppable({
-      accept: function(element){
-        return $(this).attr('id') != $(element).parents('.section').attr('id');
-      },
-      hoverClass: "ui-state-highlight",
-      drop: function( event, ui ) {
-        var sticky = new Sticky(ui.draggable);
-        $a.trackEvent('point','changeSection',sticky.id);
-        sticky.moveTo(new Section($(this)));
-      }
-    });
-    $('textarea').keyup(function(){
-      var maxlength= $(this).attr("maxlength") !== undefined ? parseInt($(this).attr("maxlength")) : 100000000;
-      if ($(this).val().length>maxlength)
-      $(this).value($(this).value().substring(0, maxlength -1));
-    });
+$(function () {
+  var ideaBoardz = new Ideaboardz();
+  ideaBoardz.init();
+
+  $('#largeStickyDialog').dialog({
+    autoOpen: false,
+    width: Math.min(460, $(window).width() - 24),
+    height: 'auto',
+    modal: true,
+    resizable: false,
+    closeOnEscape: true,
+    closeText: 'Close',
+    open: function () {
+      $(this).closest('.ui-dialog').find('.ui-dialog-titlebar-close').addClass('stickyClose');
+      $('.ui-widget-overlay').on('click', function () {
+        $('#largeStickyDialog').dialog('close');
+      });
+    }
+  });
+
+  $('#sortBy').on('change', $U.sortStickies).trigger('change');
+  $('#sortBy').on('change', function () {
+    $a.trackEvent('board', 'sortBy', $('#sortBy').val());
+  });
+  $('#search').on('keyup input', $U.filterStickies);
+  $('#search').on('blur', function () {
+    var searchTerm = $('#search').val();
+    if (searchTerm.length > 0) $a.trackEvent('board', 'search', searchTerm);
+  });
+  $('#retro_section_id').on('change', $U.filterSection).trigger('change');
+  $('#retro_section_id').on('change', function () {
+    $a.trackEvent('board', 'filterSection', $('#retro_section_id option:selected').text());
+  });
+
+  // Drop a sticky on another section to move it there.
+  $('.section').droppable({
+    accept: function (element) {
+      return $(this).attr('id') != $(element).parents('.section').attr('id');
+    },
+    classes: { 'ui-droppable-hover': 'ui-state-highlight' },
+    drop: function (event, ui) {
+      var sticky = new Sticky(ui.draggable);
+      $a.trackEvent('point', 'changeSection', sticky.id);
+      sticky.moveTo(new Section($(this)));
+    }
+  });
 });

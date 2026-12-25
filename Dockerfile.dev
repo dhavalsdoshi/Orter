@@ -9,10 +9,8 @@ RUN apt-get update \
  && apt-get install -y --no-install-recommends build-essential default-libmysqlclient-dev git libyaml-dev pkg-config \
  && rm -rf /var/lib/apt/lists/*
 
-# terser needs a JavaScript runtime, and npm rebuilds the LESS stylesheets.
+# terser, which compresses the JavaScript, needs a JavaScript runtime.
 COPY --from=node /usr/local/bin/node /usr/local/bin/node
-COPY --from=node /usr/local/lib/node_modules /usr/local/lib/node_modules
-RUN ln -s ../lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm
 
 # Run as an ordinary user, so files created in the project folder are not owned by root.
 ARG APP_UID=1000

@@ -1,11 +1,9 @@
 class RetrosController < ApplicationController
+  layout 'site'
   skip_forgery_protection only: :remove_from_my_board
 
   def new
     @user = current_user
-    #if mobile?
-    #  render 'mobile_new' and return
-    #end
   end
 
   def create
@@ -36,28 +34,12 @@ class RetrosController < ApplicationController
   def show
     @retrospective = Retro.where(id: params[:id], name: params[:name]).includes(:sections).take
     add_current_user(@retrospective)
-    if mobile?
-      respond_to do |format|
-        format.html{render :mobile_show}
-        format.json{render :json => @retrospective.to_json(:include => {:sections => {:only => [:name, :id]}}, :except => [:created_at, :updated_at]) }
-      end
-      return
-    end
-
     respond_to do |format|
       format.html{render :action => :show}
       format.json{render :json => @retrospective.to_json(:include => {:sections => {:only => [:name, :id]}}, :except => [:created_at, :updated_at]) }
     end
   end
 
-  def show_old
-    @retrospective = Retro.where(name: params[:name]).includes(:sections).take
-    add_current_user(@retrospective)
-    if mobile?
-      render :mobile_show and return
-    end
-    render :action => :show
-  end
 
   def remove_from_my_board
     @retrospective = Retro.where(id: params[:id]).includes(:users).take

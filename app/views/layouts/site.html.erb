@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= content_for?(:title) ? yield(:title) : "IdeaBoardz - Brainstorm, Retrospect, Collaborate" %></title>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta name="keywords" content="collaborate, distributed, share, discuss, ideas, brainstorm, sticky, wall, board, whiteboard, meeting, retro, online, continuous, application">
+  <meta name="description" content="Conduct collaborative brainstorming sessions with distributed teams">
+  <%= yield :head %>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..900&display=swap">
+  <%= stylesheet_link_tag 'site' %>
+  <%= render 'shared/analytics' %>
+</head>
+<body class="<%= yield :body_class %>">
+  <%= render 'shared/header', :menu => !content_for?(:no_menu) %>
+  <%= content_for?(:page_content) ? yield(:page_content) : yield %>
+  <%= render 'shared/footer' unless content_for?(:no_footer) %>
+  <%= yield :scripts %>
+</body>
+</html>
