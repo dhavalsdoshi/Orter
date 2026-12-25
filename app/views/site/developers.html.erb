@@ -30,8 +30,8 @@
   <% teams.each do |team, people| %>
     <h2><%= team %></h2>
     <ul class="devList">
-      <% people.each do |name, role, photo, link, label| %>
-        <li>
+      <% people.each_with_index do |(name, role, photo, link, label), index| %>
+        <li class="devNote <%= get_sticky_color(index) %>">
           <figure>
             <%= image_tag photo, :alt => "", :loading => "lazy" %>
             <figcaption>

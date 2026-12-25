@@ -398,13 +398,26 @@ body.board .logoMark { height: 25px; }
   font-size: clamp(26px, 2.6vw, 36px); line-height: 1.1; font-weight: 800; font-stretch: 108%; letter-spacing: -0.03em;
 }
 .contributors h1 + h2 { margin-top: 0; }
-.devList { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr)); gap: 32px 20px; }
+/* Each contributor is a sticky note in the board's colours, with the photo taped on */
+.devList { margin: 0; padding: 8px 0 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(210px, 100%), 1fr)); gap: 36px 28px; }
+.devNote {
+  position: relative; padding: 16px 16px 18px; border-radius: 2px; background: var(--note);
+  box-shadow: 0 14px 14px -12px var(--lift); transform: rotate(-1.2deg); transition: transform 160ms ease-out, box-shadow 160ms ease-out;
+}
+.devNote:nth-child(2n) { transform: rotate(0.9deg); }
+.devNote:nth-child(3n) { transform: rotate(-0.4deg); }
+.devNote:nth-child(5n) { transform: rotate(1.4deg); }
+.devNote:hover, .devNote:focus-within { transform: rotate(0) translateY(-3px); box-shadow: 0 20px 20px -14px var(--lift); }
+.devNote::before {
+  content: ""; position: absolute; z-index: 1; left: 50%; top: 6px; width: 64px; height: 20px;
+  transform: translateX(-50%) rotate(-3deg); background: rgba(255, 255, 255, 0.55); box-shadow: 0 1px 2px rgba(23, 32, 58, 0.12);
+}
 .devList figure { margin: 0; }
-.devList img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 2px; background: var(--panel); }
-.devList figcaption { margin-top: 12px; }
-.devList .devName { display: block; font-size: 20px; line-height: 1.2; font-weight: 700; letter-spacing: -0.01em; }
-.devList .devRole { display: block; color: #3D4660; font-size: 16px; }
-.devList .devLink { display: inline-block; margin-top: 2px; padding: 4px 0; font-size: 16px; font-weight: 600; }
+.devList img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 1px; background: rgba(255, 255, 255, 0.4); }
+.devList figcaption { margin-top: 14px; }
+.devList .devName { display: block; font-size: 24px; line-height: 1.1; font-weight: 750; font-stretch: 108%; letter-spacing: -0.02em; }
+.devList .devRole { display: block; margin-top: 4px; color: var(--ink-soft); font-size: 16px; }
+.devList .devLink { display: inline-block; margin-top: 6px; padding: 4px 0; font-size: 16px; font-weight: 650; overflow-wrap: anywhere; }
 
 .adminTable { width: 100%; border-collapse: collapse; margin-top: 16px; }
 .adminTable th, .adminTable td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
@@ -442,6 +455,11 @@ body.board .logoMark { height: 25px; }
   .navPanel { left: 0; right: auto; }
   .logoMark { height: 26px; }
   .formContainer input[type=submit] { max-width: none; }
+  .devList { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 16px; }
+  .devNote { padding: 10px 10px 12px; }
+  .devNote::before { width: 48px; height: 16px; top: 3px; }
+  .devList .devName { font-size: 18px; }
+  .devList .devRole, .devList .devLink { font-size: 14px; }
 }
 
 @media (max-width: 380px) {
@@ -455,4 +473,5 @@ body.board .logoMark { height: 25px; }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
   .ui-draggable-dragging, .sticky.touchLifting { transform: none; }
+  .devNote:hover, .devNote:focus-within { transform: none; }
 }
