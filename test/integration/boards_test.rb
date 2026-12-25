@@ -69,6 +69,22 @@ class BoardsTest < ActionDispatch::IntegrationTest
     assert_raises(ActionController::RoutingError) { get "/page/no-such-page" }
   end
 
+  def test_public_pages_have_search_and_share_tags
+    get "/"
+    assert_select "link[rel=canonical][href=?]", "https://ideaboardz.com/"
+    assert_select "meta[name=description][content]"
+    assert_select "meta[property='og:image'][content=?]", "https://ideaboardz.com/og-image.png"
+    assert_select "meta[name=robots]", 0
+    get "/page/androidFaq"
+    assert_select "link[rel=canonical][href=?]", "https://ideaboardz.com/page/faq"
+  end
+
+  def test_boards_stay_out_of_search_results
+    get "/for/Sprint%2012/#{retros(:one).id}"
+    assert_select "meta[name=robots][content=?]", "noindex, nofollow"
+    assert_select "link[rel=canonical]", 0
+  end
+
   def test_show_on_a_phone
     get "/for/Sprint%2012/#{retros(:one).id}", :headers => { "User-Agent" => IPHONE }
     assert_response :success

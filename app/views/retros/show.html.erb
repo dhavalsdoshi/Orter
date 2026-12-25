@@ -3,10 +3,9 @@
 <% content_for :title, "IdeaBoardz - #{board_name}" %>
 <% content_for :body_class, "board" %>
 <% content_for :no_footer, true %>
+<% content_for :robots, "noindex, nofollow" if @retrospective.id > 2 %>
+<% content_for :description, board_description.presence || "A shared IdeaBoardz board. Open it to add sticky notes, vote and discuss with your team." %>
 <% content_for :head do %>
-  <% if @retrospective.id > 2 %>
-    <meta name="robots" content="noindex, nofollow">
-  <% end %>
   <meta name="retroId" content="<%= @retrospective.id %>">
   <meta name="retroName" content="<%= @retrospective.name %>">
 <% end %>

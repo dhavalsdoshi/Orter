@@ -1,6 +1,18 @@
 <% content_for :body_class, "home" %>
 <% content_for :head do %>
-  <meta property="og:image" content="<%= image_url("ideaboardzSquare.png") %>">
+  <script type="application/ld+json">
+    <%= raw({
+      "@context" => "https://schema.org",
+      "@type" => "WebApplication",
+      "name" => "IdeaBoardz",
+      "url" => ApplicationHelper::SITE_URL + "/",
+      "applicationCategory" => "BusinessApplication",
+      "operatingSystem" => "Any",
+      "description" => page_description,
+      "offers" => { "@type" => "Offer", "price" => "0", "priceCurrency" => "USD" },
+      "image" => share_image_url
+    }.to_json) %>
+  </script>
 <% end %>
 
 <section class="hero">
