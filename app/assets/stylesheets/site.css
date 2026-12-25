@@ -148,15 +148,32 @@ body.home button.login:hover { background: transparent; text-decoration: underli
   font-size: clamp(44px, 6.6vw, 94px); line-height: 0.98; font-weight: 800; font-stretch: 112%;
   letter-spacing: -0.035em; text-wrap: balance;
 }
-.heroIntro { margin: 24px 0 44px; font-size: 21px; line-height: 1.45; font-weight: 500; }
-.howSteps { margin: 0; padding-left: 1.3em; }
+.heroIntro { margin: 24px 0 48px; font-size: 21px; line-height: 1.45; font-weight: 500; }
+.heroLead { margin: 0; max-width: 46ch; }
+.howSteps { display: flex; flex-wrap: wrap; gap: 4px 40px; margin: 20px 0 0; padding-left: 1.3em; font-weight: 600; }
 .howSteps li { padding-left: 4px; }
-.howSteps a { font-weight: 600; }
-.testDrive { margin: 14px 0 0; }
+.heroActions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; margin-top: 28px; }
+.heroCreate {
+  display: inline-flex; align-items: center; min-height: 60px; padding: 0 28px; border-radius: 4px;
+  background: var(--ink); color: var(--paper); font-size: 19px; font-weight: 700; text-decoration: none;
+}
+.heroCreate:hover { background: #2A3557; color: var(--paper); }
+.testDrive { margin: 0; }
 .testDrive strong { font-weight: 700; }
 .testDrive a { font-weight: 800; }
 
-.createCard { background: var(--paper); border-radius: 6px 6px 0 0; padding: clamp(20px, 2.8vw, 40px) clamp(20px, 2.8vw, 40px) 48px; }
+/* The board preview sits on the yellow band, attached to its foot */
+.lookCard { margin: 0; background: var(--paper); border-radius: 6px 6px 0 0; padding: clamp(16px, 2.4vw, 32px) clamp(16px, 2.4vw, 32px) 0; }
+.lookCard figcaption { margin: 0 0 16px; font-size: 21px; line-height: 1.2; font-weight: 700; letter-spacing: -0.015em; }
+.lookCard .lookShot { border-bottom: 0; border-radius: 4px 4px 0 0; }
+
+/* The create form closes the page, on a yellow band of its own */
+.createBand { margin-top: 96px; padding: clamp(48px, 7vw, 96px) 0; background: var(--sun); }
+.createBand .createCard { border-radius: 6px; }
+.createBand .createCard:focus { outline: none; }
+body.home .siteFooter { margin-top: 0; }
+
+.createCard { background: var(--paper); border-radius: 6px; padding: clamp(20px, 2.8vw, 40px) clamp(20px, 2.8vw, 40px) 48px; scroll-margin-top: 24px; }
 .createCard h2 { font-size: clamp(28px, 2.8vw, 40px); line-height: 1.05; font-weight: 800; font-stretch: 108%; letter-spacing: -0.03em; }
 .createCard h4.error {
   margin: 14px 0 0; padding: 12px 14px; border-radius: 4px; background: #FBE4E1; color: var(--danger);
@@ -223,13 +240,9 @@ body.home button.login:hover { background: transparent; text-decoration: underli
 .fieldError { color: var(--danger); font-size: 14px; font-weight: 600; line-height: 1.3; }
 #sectionWrapper .fieldError { grid-column: 1 / -1; }
 
-.homeSections { padding-top: 104px; }
-.homeSections h2 {
-  margin: 0 0 48px; max-width: 18ch; font-size: clamp(34px, 3.9vw, 56px); line-height: 1.04;
-  font-weight: 800; font-stretch: 108%; letter-spacing: -0.03em;
-}
+.homeSections { padding-top: 88px; }
 .lookShot { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 4px; }
-.facts { margin-top: 96px; border-top: 3px solid var(--ink); padding: 40px 0 16px; }
+.facts { border-top: 3px solid var(--ink); padding: 40px 0 16px; }
 .facts dl { margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 36px 40px; }
 .facts dt { font-size: 20px; font-weight: 700; letter-spacing: -0.01em; }
 .facts dd { margin: 6px 0 0; max-width: 38ch; color: #3D4660; }
@@ -547,8 +560,8 @@ body.board .logoMark { height: 25px; }
   .searchBox { max-width: none; flex-basis: 100%; }
   .heroIntro { font-size: 19px; }
   .homeSections { padding-top: 64px; }
-  .homeSections h2 { margin-bottom: 28px; }
-  .facts { margin-top: 64px; }
+  .createBand { margin-top: 64px; }
+  .heroCreate { flex: 1 1 100%; justify-content: center; }
   .siteNav .welcome { display: none; }
   /* On the board, the logo and menus share the first row and the board's name sits below them. */
   body.board .headerStart { display: contents; }

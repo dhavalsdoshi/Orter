@@ -92,4 +92,11 @@ $(function () {
   $('#NumberOfSections option').filter(function () { return this.text === 'Retrospective'; }).prop('selected', true);
 
   $('#NumberOfSections').on('change', changeNumberOfSections).on('change', markChosenChip).trigger('change');
+
+  // The form is at the foot of the page: when creating failed, bring its error into view.
+  if ($('#create .error').length) {
+    var card = document.getElementById('create');
+    card.scrollIntoView({ block: 'start' });
+    card.focus({ preventScroll: true });
+  }
 });

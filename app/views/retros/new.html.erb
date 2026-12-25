@@ -7,14 +7,63 @@
   <div class="wrap">
     <h1>Brainstorm, retrospect, collaborate</h1>
     <div class="heroIntro">
+      <p class="heroLead">IdeaBoardz is a team collaboration tool. It allows teams to collectively brainstorm, gather inputs, reflect and retrospect. It is especially useful for teams that are distributed geographically.</p>
       <ol class="howSteps" aria-label="How">
-        <li><a href="#create">Create my own IdeaBoard</a></li>
+        <li>Create my own IdeaBoard</li>
         <li>Share the url</li>
       </ol>
-      <p class="testDrive"><strong>Test Drive...</strong> Lets take it for a <a href="/for/test/2">Spin!</a></p>
+      <div class="heroActions">
+        <a class="heroCreate" href="#create">Create my own IdeaBoard</a>
+        <p class="testDrive"><strong>Test Drive...</strong> Lets take it for a <a href="/for/test/2">Spin!</a></p>
+      </div>
     </div>
 
-    <div class="createCard" id="create">
+    <figure class="lookCard">
+      <figcaption>How does it look</figcaption>
+      <%= image_tag "board-preview.png", :alt => "An IdeaBoard with three sections of notes", :class => "lookShot", :width => 1440, :height => 700 %>
+    </figure>
+  </div>
+</section>
+
+<main class="wrap homeSections">
+  <section class="facts">
+    <dl>
+      <div class="why">
+        <dt>Why?</dt>
+        <dd>
+          <ul class="whyList">
+            <li>Add ideas at any time.</li>
+            <li>Brainstorm across oceans.</li>
+            <li>Export as PDF or Xls.</li>
+          </ul>
+        </dd>
+      </div>
+      <div class="feedback">
+        <dt>Feedback</dt>
+        <dd>
+          <a href="http://twitter.com/home/?status=@ideaboardz" title="Feedback" target="_blank">via Twitter</a>
+          <a href="/for/feedback/1" title="Feedback">via Board</a>
+        </dd>
+      </div>
+      <div class="bestViewed">
+        <dt>Best viewed on</dt>
+        <dd>
+          <a href="http://www.google.com/chrome" target="_blank" title="download chrome">chrome</a>,
+          <a href="http://www.mozilla.com/en-US/" target="_blank" title="download firefox">firefox</a>
+          or
+          <a href="http://www.apple.com/safari/download/" target="_blank" title="download safari">safari</a>
+        </dd>
+      </div>
+      <div class="count">
+        <dt><b><%= number_with_delimiter(Point.count) %></b> Ideaz on <b><%= number_with_delimiter(Retro.count) %></b> Boardz</dt>
+      </div>
+    </dl>
+  </section>
+</main>
+
+<section class="createBand">
+  <div class="wrap">
+    <div class="createCard" id="create" tabindex="-1">
       <h2>Create my own IdeaBoard</h2>
       <% if flash[:error].present? %>
         <h4 class="error"><%= flash[:error] %></h4>
@@ -63,47 +112,6 @@
     </div>
   </div>
 </section>
-
-<main class="wrap homeSections">
-  <section class="what">
-    <h2>How does it look</h2>
-    <%= image_tag "board-preview.png", :alt => "An IdeaBoard with three sections of notes", :class => "lookShot", :width => 1440, :height => 700 %>
-  </section>
-
-  <section class="facts">
-    <dl>
-      <div class="why">
-        <dt>Why?</dt>
-        <dd>
-          <ul class="whyList">
-            <li>Add ideas at any time.</li>
-            <li>Brainstorm across oceans.</li>
-            <li>Export as PDF or Xls.</li>
-          </ul>
-        </dd>
-      </div>
-      <div class="feedback">
-        <dt>Feedback</dt>
-        <dd>
-          <a href="http://twitter.com/home/?status=@ideaboardz" title="Feedback" target="_blank">via Twitter</a>
-          <a href="/for/feedback/1" title="Feedback">via Board</a>
-        </dd>
-      </div>
-      <div class="bestViewed">
-        <dt>Best viewed on</dt>
-        <dd>
-          <a href="http://www.google.com/chrome" target="_blank" title="download chrome">chrome</a>,
-          <a href="http://www.mozilla.com/en-US/" target="_blank" title="download firefox">firefox</a>
-          or
-          <a href="http://www.apple.com/safari/download/" target="_blank" title="download safari">safari</a>
-        </dd>
-      </div>
-      <div class="count">
-        <dt><b><%= number_with_delimiter(Point.count) %></b> Ideaz on <b><%= number_with_delimiter(Retro.count) %></b> Boardz</dt>
-      </div>
-    </dl>
-  </section>
-</main>
 
 <% content_for :scripts do %>
   <%= javascript_include_tag "home" %>
