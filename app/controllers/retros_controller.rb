@@ -32,7 +32,8 @@ class RetrosController < ApplicationController
   end
 
   def show
-    @retrospective = Retro.where(id: params[:id], name: params[:name]).includes(:sections).take
+    # A wrong or old board address raises RecordNotFound, which Rails answers with the 404 page (or a 404 in JSON).
+    @retrospective = Retro.where(id: params[:id], name: params[:name]).includes(:sections).take!
     add_current_user(@retrospective)
     respond_to do |format|
       format.html{render :action => :show}
@@ -51,7 +52,7 @@ class RetrosController < ApplicationController
   end
 
   def export
-    @retro = Retro.find_by_id_and_name(params[:id], params[:name])
+    @retro = Retro.find_by!(id: params[:id], name: params[:name])
     headers["Content-Disposition"] = "attachment; filename=\"#{@retro.name}.#{params[:format]}\""
     respond_to do|format|
       format.pdf {send_data RetroPdf.new(@retro).render, :type => :pdf, :filename => "#{@retro.name}.pdf"}

@@ -57,6 +57,18 @@ class BoardsTest < ActionDispatch::IntegrationTest
   end
 
   # Phones get the same responsive board as everyone else.
+  def test_missing_board_is_not_found
+    assert_raises(ActiveRecord::RecordNotFound) { get "/for/no-such-board/999999" }
+    assert_raises(ActiveRecord::RecordNotFound) { get "/for/wrong-name/#{retros(:one).id}" }
+    assert_raises(ActiveRecord::RecordNotFound) { get "/for/no-such-board/999999.json" }
+    assert_raises(ActiveRecord::RecordNotFound) { get "/retros/export/999999/no-such-board.pdf" }
+    assert_raises(ActiveRecord::RecordNotFound) { get "/retros/no-such-board/999999/points.json" }
+  end
+
+  def test_unknown_page_is_not_found
+    assert_raises(ActionController::RoutingError) { get "/page/no-such-page" }
+  end
+
   def test_show_on_a_phone
     get "/for/Sprint%2012/#{retros(:one).id}", :headers => { "User-Agent" => IPHONE }
     assert_response :success

@@ -1,35 +1,75 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>The page you were looking for doesn't exist (404)</title>
-  <link rel="icon" href="/favicon.ico" sizes="32x32">
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <style>
-    body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; background: #F6C945; color: #17203A;
-      font-family: Archivo, "Helvetica Neue", Arial, sans-serif; font-size: 18px; line-height: 1.5; }
-    header, main { width: 100%; max-width: 760px; margin: 0 auto; padding: 0 24px; box-sizing: border-box; }
-    header { padding-top: 18px; padding-bottom: 18px; }
-    header a { display: inline-flex; color: #17203A; }
-    .logoMark { display: block; height: 30px; width: auto; --logo-note: #C2410C; }
-    main { flex: 1; padding-top: 8vh; padding-bottom: 64px; }
-    .note { background: #FFFFFF; border-radius: 4px; padding: 32px; box-shadow: 0 24px 40px -28px rgba(23, 32, 58, 0.55); }
-    h1 { margin: 0 0 12px; font-size: clamp(30px, 6vw, 46px); line-height: 1.05; letter-spacing: -0.03em; }
-    p { margin: 0 0 12px; color: #38405A; }
-    p.small { margin-top: 20px; font-size: 15px; color: #56607A; }
-    a { color: #17203A; font-weight: 700; }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Board or page not found (404) | IdeaBoardz</title>
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..800&amp;display=swap">
+<style>
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:#F6C945;color:#17203A;
+  font-family:Archivo,"Helvetica Neue",Arial,sans-serif;font-size:18px;line-height:1.5}
+a{color:#17203A}
+.wrap{width:100%;max-width:1180px;margin:0 auto;padding:0 clamp(20px,4.5vw,56px)}
+header{padding-top:22px;padding-bottom:22px}
+header a{display:inline-flex;align-items:center;min-height:44px}
+.logo{display:block;width:auto;height:28px}
+main{flex:1;display:flex;align-items:center;padding-top:clamp(16px,5vh,56px);padding-bottom:clamp(48px,10vh,96px)}
+.layout{width:100%;display:flex;flex-wrap:wrap;align-items:center;gap:clamp(36px,6vw,80px)}
+.notes{flex:1 1 420px;display:flex;justify-content:center;gap:clamp(10px,1.6vw,20px);padding:12px 0}
+.note{flex:0 1 160px;aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:2px;
+  font-size:clamp(64px,9vw,120px);line-height:1;font-weight:800;font-stretch:112%;letter-spacing:-.04em;
+  box-shadow:0 18px 16px -14px var(--lift);transform:rotate(var(--tilt));
+  background-image:linear-gradient(180deg,rgba(0,0,0,.035) 0,rgba(0,0,0,.02) 18%,rgba(255,255,255,.14) 18.5%,rgba(255,255,255,0) 40%);
+  animation:drop .6s cubic-bezier(.2,.8,.25,1) both}
+.note:nth-child(1){background-color:#9CCBEE;--lift:rgba(24,74,110,.6);--tilt:-4deg}
+.note:nth-child(2){background-color:#F7A88F;--lift:rgba(130,52,28,.6);--tilt:2.5deg;animation-delay:.08s;margin-top:28px}
+.note:nth-child(3){background-color:#A9D99B;--lift:rgba(40,96,30,.55);--tilt:-1.5deg;animation-delay:.16s}
+@keyframes drop{0%{opacity:0;transform:translateY(-48px) rotate(calc(var(--tilt) - 8deg))}70%{opacity:1;transform:translateY(4px) rotate(calc(var(--tilt) + 1deg))}100%{transform:rotate(var(--tilt))}}
+.text{flex:1 1 440px;max-width:560px}
+h1{margin:0;font-size:clamp(34px,4.6vw,58px);line-height:1.02;font-weight:800;font-stretch:112%;letter-spacing:-.035em;text-wrap:balance}
+.lead{margin:18px 0 0;font-size:20px;line-height:1.5;font-weight:500;color:#2B3450}
+.actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+.button{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:0 24px;border:2px solid #17203A;border-radius:4px;
+  font-size:18px;font-weight:700;text-decoration:none;cursor:pointer;font-family:inherit}
+.primary{background:#17203A;color:#FFFFFF}
+.primary:hover{background:#2A3557;border-color:#2A3557;color:#FFFFFF}
+.secondary{background:transparent;color:#17203A}
+.secondary:hover{background:rgba(255,255,255,.45)}
+.button:focus-visible,header a:focus-visible,.help a:focus-visible{outline:3px solid #17203A;outline-offset:3px}
+.help{margin:28px 0 0;padding-top:20px;border-top:2px solid rgba(23,32,58,.18);font-size:16px;color:#38405A}
+.help a{font-weight:700}
+code{font-family:inherit;font-weight:700;background:rgba(255,255,255,.55);padding:1px 6px;border-radius:3px;overflow-wrap:anywhere}
+@media (max-width:640px){
+  body{font-size:17px}
+  .notes{flex-basis:100%;justify-content:flex-start}
+  .note{flex-basis:92px;font-size:56px}
+  .note:nth-child(2){margin-top:16px}
+  .lead{font-size:18px}
+  .button{flex:1 1 100%}
+}
+@media (prefers-reduced-motion:reduce){.note{animation:none}}
+</style>
 </head>
 <body>
-  <!-- This file lives in public/404.html -->
-  <header><a href="/" title="IdeaBoardz home"><svg class="logoMark" viewBox="15 -830 5705 850" role="img" aria-label="IdeaBoardz" focusable="false"><g fill="currentColor"><path d="M63 -0L63 -527L227 -527L227 -0L63 -0Z"></path><path d="M547 12Q477 12 425 -18Q374 -47 345 -109Q317 -170 317 -264Q317 -358 345 -419Q374 -480 425 -509Q476 -539 543 -539Q576 -539 606 -532Q637 -524 662 -509Q686 -493 703 -470L710 -470L710 -724L874 -724L874 -0L740 -0L728 -75L720 -75Q691 -30 646 -9Q601 12 547 12ZM597 -115Q637 -115 662 -133Q687 -150 699 -181Q711 -212 711 -253L711 -272Q711 -303 704 -329Q698 -355 684 -373Q670 -392 648 -402Q626 -412 597 -412Q556 -412 531 -396Q506 -380 495 -350Q483 -320 483 -277L483 -249Q483 -206 495 -176Q506 -146 531 -131Q557 -115 597 -115Z"></path><path d="M1262 12Q1168 12 1102 -17Q1035 -47 1000 -108Q965 -169 965 -263Q965 -357 1000 -418Q1035 -479 1100 -509Q1165 -539 1256 -539Q1347 -539 1410 -510Q1473 -481 1505 -421Q1538 -361 1538 -268L1538 -231L1132 -231Q1133 -188 1147 -158Q1161 -129 1189 -115Q1218 -100 1262 -100Q1287 -100 1307 -106Q1328 -112 1343 -123Q1359 -134 1367 -151Q1375 -167 1376 -187L1538 -187Q1538 -139 1518 -102Q1499 -65 1463 -40Q1426 -14 1376 -1Q1325 12 1262 12ZM1133 -322L1369 -322Q1369 -348 1361 -368Q1353 -387 1339 -401Q1325 -414 1305 -420Q1285 -426 1260 -426Q1221 -426 1194 -414Q1167 -402 1153 -379Q1138 -356 1133 -322Z"></path><path d="M1788 12Q1752 12 1718 5Q1685 -1 1658 -18Q1630 -34 1615 -64Q1599 -93 1599 -138Q1599 -196 1625 -232Q1652 -269 1701 -288Q1751 -307 1820 -315Q1889 -322 1974 -322L1974 -352Q1974 -377 1964 -393Q1953 -410 1932 -418Q1912 -427 1878 -427Q1849 -427 1827 -421Q1805 -415 1793 -403Q1781 -392 1781 -375L1781 -366L1620 -366Q1619 -371 1619 -375Q1618 -378 1618 -384Q1618 -431 1649 -466Q1680 -501 1739 -520Q1798 -539 1881 -539Q1960 -539 2017 -521Q2075 -503 2106 -466Q2137 -428 2137 -368L2137 -144Q2137 -126 2147 -116Q2156 -106 2171 -106L2209 -106L2209 -6Q2198 -1 2173 6Q2148 12 2115 12Q2079 12 2053 3Q2027 -6 2011 -22Q1995 -38 1989 -59L1982 -59Q1961 -38 1933 -22Q1904 -6 1868 3Q1833 12 1788 12ZM1844 -101Q1868 -101 1891 -107Q1915 -114 1933 -127Q1952 -139 1963 -158Q1974 -176 1974 -199L1974 -232Q1907 -232 1859 -224Q1812 -216 1788 -199Q1763 -182 1763 -154Q1763 -135 1774 -123Q1785 -111 1803 -106Q1821 -101 1844 -101Z"></path><path d="M2592 12Q2538 12 2493 -9Q2447 -30 2418 -75L2411 -75L2398 -0L2265 -0L2265 -724L2428 -724L2428 -470L2435 -470Q2453 -493 2477 -508Q2502 -524 2532 -531Q2563 -539 2595 -539Q2663 -539 2714 -509Q2765 -480 2793 -419Q2822 -358 2822 -264Q2822 -170 2793 -109Q2765 -47 2714 -18Q2662 12 2592 12ZM2542 -115Q2582 -115 2607 -131Q2633 -146 2644 -176Q2656 -206 2656 -249L2656 -277Q2656 -320 2644 -350Q2633 -380 2608 -396Q2582 -412 2542 -412Q2513 -412 2491 -402Q2469 -392 2455 -373Q2441 -355 2434 -329Q2427 -303 2427 -272L2427 -253Q2427 -212 2440 -181Q2452 -150 2477 -133Q2503 -115 2542 -115Z"></path><path d="M3182 12Q3090 12 3024 -18Q2958 -48 2923 -110Q2888 -171 2888 -264Q2888 -357 2923 -418Q2958 -479 3024 -509Q3090 -539 3182 -539Q3274 -539 3340 -509Q3406 -479 3441 -418Q3476 -357 3476 -264Q3476 -171 3441 -110Q3406 -48 3340 -18Q3274 12 3182 12ZM3182 -106Q3226 -106 3254 -123Q3283 -139 3296 -171Q3309 -203 3309 -248L3309 -279Q3309 -324 3296 -356Q3283 -388 3254 -404Q3226 -421 3182 -421Q3137 -421 3109 -404Q3081 -388 3068 -356Q3055 -324 3055 -279L3055 -248Q3055 -203 3068 -171Q3081 -139 3109 -123Q3137 -106 3182 -106Z"></path><path d="M3726 12Q3690 12 3656 5Q3623 -1 3596 -18Q3568 -34 3553 -64Q3537 -93 3537 -138Q3537 -196 3563 -232Q3590 -269 3639 -288Q3689 -307 3758 -315Q3827 -322 3912 -322L3912 -352Q3912 -377 3902 -393Q3891 -410 3870 -418Q3850 -427 3816 -427Q3787 -427 3765 -421Q3743 -415 3731 -403Q3719 -392 3719 -375L3719 -366L3558 -366Q3557 -371 3557 -375Q3556 -378 3556 -384Q3556 -431 3587 -466Q3618 -501 3677 -520Q3736 -539 3819 -539Q3898 -539 3955 -521Q4013 -503 4044 -466Q4075 -428 4075 -368L4075 -144Q4075 -126 4085 -116Q4094 -106 4109 -106L4147 -106L4147 -6Q4136 -1 4111 6Q4086 12 4053 12Q4017 12 3991 3Q3965 -6 3949 -22Q3933 -38 3927 -59L3920 -59Q3899 -38 3871 -22Q3842 -6 3806 3Q3771 12 3726 12ZM3782 -101Q3806 -101 3829 -107Q3853 -114 3871 -127Q3890 -139 3901 -158Q3912 -176 3912 -199L3912 -232Q3845 -232 3797 -224Q3750 -216 3726 -199Q3701 -182 3701 -154Q3701 -135 3712 -123Q3723 -111 3741 -106Q3759 -101 3782 -101Z"></path><path d="M4202 -0L4202 -527L4337 -527L4349 -444L4356 -444Q4368 -472 4387 -494Q4406 -515 4432 -527Q4459 -540 4491 -540Q4510 -540 4525 -536Q4541 -533 4550 -529L4550 -388L4492 -388Q4459 -388 4435 -379Q4411 -370 4396 -352Q4381 -334 4373 -309Q4366 -284 4366 -252L4366 -0L4202 -0Z"></path><path d="M4804 12Q4734 12 4682 -18Q4631 -47 4602 -109Q4574 -170 4574 -264Q4574 -358 4602 -419Q4631 -480 4682 -509Q4733 -539 4800 -539Q4833 -539 4863 -532Q4894 -524 4919 -509Q4943 -493 4960 -470L4967 -470L4967 -724L5131 -724L5131 -0L4997 -0L4985 -75L4977 -75Q4948 -30 4903 -9Q4858 12 4804 12ZM4854 -115Q4894 -115 4919 -133Q4944 -150 4956 -181Q4968 -212 4968 -253L4968 -272Q4968 -303 4961 -329Q4955 -355 4941 -373Q4927 -392 4905 -402Q4883 -412 4854 -412Q4813 -412 4788 -396Q4763 -380 4752 -350Q4740 -320 4740 -277L4740 -249Q4740 -206 4752 -176Q4763 -146 4788 -131Q4814 -115 4854 -115Z"></path><path d="M5207 -0L5207 -61L5467 -409L5222 -409L5222 -527L5708 -527L5708 -468L5446 -118L5718 -118L5718 -0L5207 -0Z"></path></g><rect x="42" y="-805" width="206" height="206" fill="var(--logo-note, #D9541E)" transform="rotate(-9 145 -702)"></rect></svg></a></header>
-  <main>
-    <div class="note">
-      <h1>The page you were looking for doesn't exist.</h1>
-      <p>You may have mistyped the address or the page may have moved.</p>
-      <p class="small">If you are the application owner check the logs for more information.</p>
-    </div>
-  </main>
+<!-- public/404.html: a static page, served by Rails and by nginx, that works when the app is down. -->
+<header class="wrap"><a href="/" aria-label="IdeaBoardz home"><svg class="logo" viewBox="15 -830 5705 850" role="img" aria-label="IdeaBoardz" focusable="false"><g fill="#17203A"><path d="M63 -0L63 -527L227 -527L227 -0L63 -0Z"></path><path d="M547 12Q477 12 425 -18Q374 -47 345 -109Q317 -170 317 -264Q317 -358 345 -419Q374 -480 425 -509Q476 -539 543 -539Q576 -539 606 -532Q637 -524 662 -509Q686 -493 703 -470L710 -470L710 -724L874 -724L874 -0L740 -0L728 -75L720 -75Q691 -30 646 -9Q601 12 547 12ZM597 -115Q637 -115 662 -133Q687 -150 699 -181Q711 -212 711 -253L711 -272Q711 -303 704 -329Q698 -355 684 -373Q670 -392 648 -402Q626 -412 597 -412Q556 -412 531 -396Q506 -380 495 -350Q483 -320 483 -277L483 -249Q483 -206 495 -176Q506 -146 531 -131Q557 -115 597 -115Z"></path><path d="M1262 12Q1168 12 1102 -17Q1035 -47 1000 -108Q965 -169 965 -263Q965 -357 1000 -418Q1035 -479 1100 -509Q1165 -539 1256 -539Q1347 -539 1410 -510Q1473 -481 1505 -421Q1538 -361 1538 -268L1538 -231L1132 -231Q1133 -188 1147 -158Q1161 -129 1189 -115Q1218 -100 1262 -100Q1287 -100 1307 -106Q1328 -112 1343 -123Q1359 -134 1367 -151Q1375 -167 1376 -187L1538 -187Q1538 -139 1518 -102Q1499 -65 1463 -40Q1426 -14 1376 -1Q1325 12 1262 12ZM1133 -322L1369 -322Q1369 -348 1361 -368Q1353 -387 1339 -401Q1325 -414 1305 -420Q1285 -426 1260 -426Q1221 -426 1194 -414Q1167 -402 1153 -379Q1138 -356 1133 -322Z"></path><path d="M1788 12Q1752 12 1718 5Q1685 -1 1658 -18Q1630 -34 1615 -64Q1599 -93 1599 -138Q1599 -196 1625 -232Q1652 -269 1701 -288Q1751 -307 1820 -315Q1889 -322 1974 -322L1974 -352Q1974 -377 1964 -393Q1953 -410 1932 -418Q1912 -427 1878 -427Q1849 -427 1827 -421Q1805 -415 1793 -403Q1781 -392 1781 -375L1781 -366L1620 -366Q1619 -371 1619 -375Q1618 -378 1618 -384Q1618 -431 1649 -466Q1680 -501 1739 -520Q1798 -539 1881 -539Q1960 -539 2017 -521Q2075 -503 2106 -466Q2137 -428 2137 -368L2137 -144Q2137 -126 2147 -116Q2156 -106 2171 -106L2209 -106L2209 -6Q2198 -1 2173 6Q2148 12 2115 12Q2079 12 2053 3Q2027 -6 2011 -22Q1995 -38 1989 -59L1982 -59Q1961 -38 1933 -22Q1904 -6 1868 3Q1833 12 1788 12ZM1844 -101Q1868 -101 1891 -107Q1915 -114 1933 -127Q1952 -139 1963 -158Q1974 -176 1974 -199L1974 -232Q1907 -232 1859 -224Q1812 -216 1788 -199Q1763 -182 1763 -154Q1763 -135 1774 -123Q1785 -111 1803 -106Q1821 -101 1844 -101Z"></path><path d="M2592 12Q2538 12 2493 -9Q2447 -30 2418 -75L2411 -75L2398 -0L2265 -0L2265 -724L2428 -724L2428 -470L2435 -470Q2453 -493 2477 -508Q2502 -524 2532 -531Q2563 -539 2595 -539Q2663 -539 2714 -509Q2765 -480 2793 -419Q2822 -358 2822 -264Q2822 -170 2793 -109Q2765 -47 2714 -18Q2662 12 2592 12ZM2542 -115Q2582 -115 2607 -131Q2633 -146 2644 -176Q2656 -206 2656 -249L2656 -277Q2656 -320 2644 -350Q2633 -380 2608 -396Q2582 -412 2542 -412Q2513 -412 2491 -402Q2469 -392 2455 -373Q2441 -355 2434 -329Q2427 -303 2427 -272L2427 -253Q2427 -212 2440 -181Q2452 -150 2477 -133Q2503 -115 2542 -115Z"></path><path d="M3182 12Q3090 12 3024 -18Q2958 -48 2923 -110Q2888 -171 2888 -264Q2888 -357 2923 -418Q2958 -479 3024 -509Q3090 -539 3182 -539Q3274 -539 3340 -509Q3406 -479 3441 -418Q3476 -357 3476 -264Q3476 -171 3441 -110Q3406 -48 3340 -18Q3274 12 3182 12ZM3182 -106Q3226 -106 3254 -123Q3283 -139 3296 -171Q3309 -203 3309 -248L3309 -279Q3309 -324 3296 -356Q3283 -388 3254 -404Q3226 -421 3182 -421Q3137 -421 3109 -404Q3081 -388 3068 -356Q3055 -324 3055 -279L3055 -248Q3055 -203 3068 -171Q3081 -139 3109 -123Q3137 -106 3182 -106Z"></path><path d="M3726 12Q3690 12 3656 5Q3623 -1 3596 -18Q3568 -34 3553 -64Q3537 -93 3537 -138Q3537 -196 3563 -232Q3590 -269 3639 -288Q3689 -307 3758 -315Q3827 -322 3912 -322L3912 -352Q3912 -377 3902 -393Q3891 -410 3870 -418Q3850 -427 3816 -427Q3787 -427 3765 -421Q3743 -415 3731 -403Q3719 -392 3719 -375L3719 -366L3558 -366Q3557 -371 3557 -375Q3556 -378 3556 -384Q3556 -431 3587 -466Q3618 -501 3677 -520Q3736 -539 3819 -539Q3898 -539 3955 -521Q4013 -503 4044 -466Q4075 -428 4075 -368L4075 -144Q4075 -126 4085 -116Q4094 -106 4109 -106L4147 -106L4147 -6Q4136 -1 4111 6Q4086 12 4053 12Q4017 12 3991 3Q3965 -6 3949 -22Q3933 -38 3927 -59L3920 -59Q3899 -38 3871 -22Q3842 -6 3806 3Q3771 12 3726 12ZM3782 -101Q3806 -101 3829 -107Q3853 -114 3871 -127Q3890 -139 3901 -158Q3912 -176 3912 -199L3912 -232Q3845 -232 3797 -224Q3750 -216 3726 -199Q3701 -182 3701 -154Q3701 -135 3712 -123Q3723 -111 3741 -106Q3759 -101 3782 -101Z"></path><path d="M4202 -0L4202 -527L4337 -527L4349 -444L4356 -444Q4368 -472 4387 -494Q4406 -515 4432 -527Q4459 -540 4491 -540Q4510 -540 4525 -536Q4541 -533 4550 -529L4550 -388L4492 -388Q4459 -388 4435 -379Q4411 -370 4396 -352Q4381 -334 4373 -309Q4366 -284 4366 -252L4366 -0L4202 -0Z"></path><path d="M4804 12Q4734 12 4682 -18Q4631 -47 4602 -109Q4574 -170 4574 -264Q4574 -358 4602 -419Q4631 -480 4682 -509Q4733 -539 4800 -539Q4833 -539 4863 -532Q4894 -524 4919 -509Q4943 -493 4960 -470L4967 -470L4967 -724L5131 -724L5131 -0L4997 -0L4985 -75L4977 -75Q4948 -30 4903 -9Q4858 12 4804 12ZM4854 -115Q4894 -115 4919 -133Q4944 -150 4956 -181Q4968 -212 4968 -253L4968 -272Q4968 -303 4961 -329Q4955 -355 4941 -373Q4927 -392 4905 -402Q4883 -412 4854 -412Q4813 -412 4788 -396Q4763 -380 4752 -350Q4740 -320 4740 -277L4740 -249Q4740 -206 4752 -176Q4763 -146 4788 -131Q4814 -115 4854 -115Z"></path><path d="M5207 -0L5207 -61L5467 -409L5222 -409L5222 -527L5708 -527L5708 -468L5446 -118L5718 -118L5718 -0L5207 -0Z"></path></g><rect x="42" y="-805" width="206" height="206" fill="#C2410C" transform="rotate(-9 145 -702)"></rect></svg></a></header>
+<main class="wrap">
+<div class="layout">
+<div class="notes" role="img" aria-label="Error 404"><div class="note">4</div><div class="note">0</div><div class="note">4</div></div>
+<div class="text">
+<h1>We can’t find that board or page.</h1>
+<p class="lead">The address may have a typo, or the board may have been removed. Board addresses look like <code>ideaboardz.com/for/name/number</code>, and the name has to match exactly.</p>
+<div class="actions"><a class="button primary" href="/#create">Create a new board</a><a class="button secondary" href="/">Go to the home page</a></div>
+<p class="help">Followed a link from a teammate? Ask them to copy the address again from their browser’s address bar.</p>
+</div>
+</div>
+</main>
 </body>
 </html>

@@ -64,8 +64,7 @@ class PointsController < ApplicationController
     retro_id = params[:retro_id]
     retro_name = params[:retro_name]
     Rails.cache.fetch("retro_#{retro_name}_#{retro_id}", expires_in: 10.minutes) do
-      points = Retro.find_by_id_and_name(retro_id, retro_name).points
-      #points = Retro.find(params[:retro_id]).points
+      points = Retro.find_by!(id: retro_id, name: retro_name).points
       points.to_json(:methods => :votes_count)
     end
   end
