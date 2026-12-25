@@ -10,8 +10,6 @@ refresh the page to see the change.
 
     docker compose exec web bin/rails test          run the tests
     docker compose exec web bin/rails console       open a console
-    docker compose exec web sh -c "npm install && npm run build:css"
-                                                    rebuild the CSS after editing LESS
     docker compose restart web                      after changing config/ or the Gemfile
     docker compose down                             stop (add -v to delete the data too)
 
@@ -20,7 +18,7 @@ On Linux, if your user id is not 1000, run APP_UID=$(id -u) docker compose up --
 == Set up without Docker
 
 Needs the Ruby version in .ruby-version, MySQL, and Node.js. Node.js is only used
-to compress JavaScript in assets:precompile and to rebuild the LESS stylesheets.
+to compress JavaScript in assets:precompile.
 
 1. Create config/database.yml (see config/database.yml.sample). The app uses MySQL.
 
@@ -37,14 +35,12 @@ to compress JavaScript in assets:precompile and to rebuild the LESS stylesheets.
 
     bin/rails server
 
-== Stylesheets
+== Stylesheets and scripts
 
-The LESS sources are in app/assets/stylesheets/less. After changing one, rebuild the
-CSS in app/assets/stylesheets/compiled and commit both:
-
-    npm install
-    npm run build:css
+All styles are in app/assets/stylesheets/site.css, plain CSS with no build step.
+jQuery and jQuery UI are vendored in vendor/assets/javascripts.
 
 == Production
 
-Set SECRET_KEY_BASE in the environment.
+Set SECRET_KEY_BASE in the environment, then run bin/rails assets:precompile and
+restart Puma after each deploy.
