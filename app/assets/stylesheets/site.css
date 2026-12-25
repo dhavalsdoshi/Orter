@@ -437,6 +437,49 @@ body.board .logoMark { height: 25px; }
 .stickyUpdated { display: block; min-height: 20px; margin-top: 6px; }
 .stickyUpdated.show, .voteUpdated.show { opacity: 1; }
 
+/* The confirmation window (delete, merge, remove from My Boardz) */
+.confirmDialog {
+  width: min(460px, calc(100vw - 24px)); max-height: calc(100vh - 24px); box-sizing: border-box;
+  margin: auto; padding: 0; border: 0; border-radius: 6px; background: var(--paper); color: var(--ink);
+  box-shadow: 0 30px 60px -20px rgba(23, 32, 58, 0.6);
+}
+.confirmDialog[open] { animation: dialogIn 200ms ease-out; }
+.confirmDialog::backdrop { background: rgba(23, 32, 58, 0.55); }
+.confirmDialog[open]::backdrop { animation: overlayIn 200ms ease-out; }
+.confirmBody { padding: 24px 24px 20px; }
+.confirmTitle { margin: 0; font-size: 24px; line-height: 1.15; font-weight: 800; font-stretch: 108%; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+.confirmPreview { display: flex; align-items: center; gap: 10px; margin-top: 18px; }
+.confirmPreview[hidden] { display: none; }
+.confirmNote {
+  flex: 1 1 0; min-width: 0; min-height: 96px; box-sizing: border-box; padding: 12px 12px 10px; border-radius: 2px;
+  display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
+  background: var(--note); box-shadow: 0 10px 10px -9px var(--lift);
+}
+.confirmNoteText {
+  font-size: 17px; line-height: 1.25; font-weight: 600; white-space: pre-line; overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; line-clamp: 4; overflow: hidden;
+}
+.confirmNoteVotes { font-size: 14px; font-weight: 650; color: var(--ink-soft); }
+.confirmJoiner { flex: none; font-size: 26px; font-weight: 800; color: var(--ink-soft); }
+.confirmMessage { margin: 16px 0 0; color: var(--ink-soft); font-size: 16px; line-height: 1.45; }
+.confirmActions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin-top: 22px; }
+.confirmActions button {
+  min-height: 48px; min-width: 112px; padding: 0 20px; border: 2px solid var(--ink); border-radius: 4px;
+  font-size: 16px; font-weight: 700; cursor: pointer;
+}
+.confirmCancel { background: transparent; color: var(--ink); }
+.confirmCancel:hover { background: var(--panel); }
+.confirmOk { background: var(--ink); color: var(--paper); }
+.confirmOk:hover { background: #2A3557; }
+.confirmOk.isDanger { border-color: var(--danger); background: var(--danger); }
+.confirmOk.isDanger:hover { border-color: #8F1D12; background: #8F1D12; }
+.confirmActions button:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+@media (max-width: 420px) {
+  .confirmPreview { flex-direction: column; align-items: stretch; }
+  .confirmJoiner { align-self: center; line-height: 1; }
+  .confirmActions button { flex: 1 1 0; }
+}
+
 /* Plain pages: FAQ, terms, contributors. Same wide headings and rules as the home page. */
 
 .page { max-width: var(--wrap); margin: 0 auto; padding: clamp(32px, 5vw, 64px) var(--gutter) 0; }
@@ -537,6 +580,6 @@ body.board .logoMark { height: 25px; }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
   .ui-draggable-dragging, .sticky.touchLifting { transform: none; }
-  .sticky[class*="anim-"], .voteCount.anim-vote, .ui-dialog, .ui-widget-overlay { animation: none !important; }
+  .sticky[class*="anim-"], .voteCount.anim-vote, .ui-dialog, .ui-widget-overlay, .confirmDialog[open], .confirmDialog[open]::backdrop { animation: none !important; }
   .devNote:hover, .devNote:focus-within { transform: none; }
 }

@@ -1,6 +1,7 @@
 // The board page.
 //= require jquery.min
 //= require jquery-ui.min
+//= require confirm_dialog
 //= require analytics
 //= require util
 //= require editable_sticky

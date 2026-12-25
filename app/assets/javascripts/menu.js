@@ -6,22 +6,29 @@ $(document).on('click', '.removeBoardFromFav', function () {
       boardId = this.getAttribute('data-board-id'),
       element = this;
   $a.trackEvent('board', 'delete', boardId);
-  if (confirm("Are you sure you want to delete " + boardName + " from favorite boards?")) {
-    $.ajax({
-      url: "/retros/" + boardId + "/remove_from_my_board.json",
-      type: "POST",
-      success: function () {
-        element.closest('li').remove();
-      },
-      xhrFields: {
-        withCredentials: true
-      },
-      error: function () {
-        alert("Not able to remove the Board. Please try again. ");
-      }
-    });
-  }
+  $C.confirm({
+    title: 'Remove “' + boardName + '” from My Boardz?',
+    message: 'Only your list changes: the board and its stickies stay as they are.',
+    confirmText: 'Remove',
+    onConfirm: function () { removeFromMyBoardz(boardId, element); }
+  });
 });
+
+var removeFromMyBoardz = function (boardId, element) {
+  $.ajax({
+    url: "/retros/" + boardId + "/remove_from_my_board.json",
+    type: "POST",
+    success: function () {
+      element.closest('li').remove();
+    },
+    xhrFields: {
+      withCredentials: true
+    },
+    error: function () {
+      alert("Not able to remove the Board. Please try again. ");
+    }
+  });
+};
 
 // Close an open menu on a click outside it, or on Escape.
 $(document).on('click', function (e) {

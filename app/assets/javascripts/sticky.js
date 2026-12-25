@@ -75,10 +75,27 @@ Sticky.prototype.attachTo = function (sectionId, animation) {
 };
 
 Sticky.prototype.merge = function (otherSticky) {
-  if (!confirm("You are about to merge two stickies into one. Do you want to continue?")) {
-    return;
-  }
+  var sticky = this;
+  var votes = (sticky.votes || 0) + (otherSticky.votes || 0);
+  // Non-breaking spaces keep the sum on one line.
+  var sum = (sticky.votes || 0) + '\u00a0+\u00a0' + (otherSticky.votes || 0);
+  var message = votes > 0
+    ? 'Both texts go on one sticky, and their votes add up to\u00a0' + votes + ' (' + sum + ').'
+    : 'Both texts go on one sticky.';
+  $C.confirm({
+    title: 'Merge these two stickies?',
+    message: message + ' This can’t be undone.',
+    notes: [
+      { text: sticky.decodedText(), colour: sticky.element.parents('.section').attr('data-color'), votes: sticky.votes },
+      { text: otherSticky.decodedText(), colour: otherSticky.element.parents('.section').attr('data-color'), votes: otherSticky.votes }
+    ],
+    joiner: '+',
+    confirmText: 'Merge',
+    onConfirm: function () { sticky.mergeConfirmed(otherSticky); }
+  });
+};
 
+Sticky.prototype.mergeConfirmed = function (otherSticky) {
   var sticky = this;
   var originalText = this.text;
   this.text += "\n---------------\n" + otherSticky.text;

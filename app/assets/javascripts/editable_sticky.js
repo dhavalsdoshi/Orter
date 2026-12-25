@@ -14,10 +14,17 @@ EditableSticky.prototype.show = function () {
   this.dialog.find('.stickyText').val(this.sticky.decodedText());
   this.dialog.find('.voteCountContainer .count').html(this.sticky.votes);
   this.dialog.find('.removeStickyButton').off('click').on('click', function () {
-    if (confirm("Do you want to delete this sticky?")) {
-      thisSticky.sticky.remove();
-      thisSticky.dialog.dialog('close');
-    }
+    $C.confirm({
+      title: 'Delete this sticky?',
+      message: 'It is removed for everyone on this board. This can’t be undone.',
+      notes: [{ text: thisSticky.sticky.decodedText(), colour: colorOfSticky, votes: thisSticky.sticky.votes }],
+      confirmText: 'Delete',
+      danger: true,
+      onConfirm: function () {
+        thisSticky.sticky.remove();
+        thisSticky.dialog.dialog('close');
+      }
+    });
   });
   this.dialog.find('textarea').off('blur').on('blur', function () {
     thisSticky.edit_message(String($(this).val()).trim());
