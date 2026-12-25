@@ -15,14 +15,14 @@ Section.prototype.addSticky = function (stickyText, boardId, boardName) {
     },
     type: "POST",
     success: function (result) {
-      thisSection.attachSticky(result);
+      thisSection.attachSticky(result, 'peel');
     }
   });
 };
 
-Section.prototype.attachSticky = function (point) {
+Section.prototype.attachSticky = function (point, animation) {
   var sticky = Sticky.createFrom(point.message, point.votes_count, point.id);
-  sticky.attachTo(point.section_id);
+  sticky.attachTo(point.section_id, animation);
   this.stickies.push(sticky);
 };
 
@@ -94,6 +94,8 @@ var Ideaboardz = function () {
     });
   };
 
+  // Stickies already on the board when it opens appear without animation; later ones from others pop in.
+  var firstLoad = true;
   var displaySectionPoints = function (data) {
     if (data) {
       removePointHtmlIfNotInData(data);
@@ -101,12 +103,13 @@ var Ideaboardz = function () {
     (data || []).forEach(function (point) {
       if (!isAlreadyExisting(point)) {
         var section = findSectionBy(point.section_id);
-        if (section) { section.attachSticky(point); }
+        if (section) { section.attachSticky(point, firstLoad ? null : 'pop'); }
       } else {
         updateSticky(point);
       }
     });
 
+    firstLoad = false;
     $U.filterStickies();
     $U.sortStickies();
     setTimeout(that.refreshSections, 10000);

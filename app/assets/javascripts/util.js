@@ -21,6 +21,27 @@ jQuery.extend({
 
 var $U = {};
 
+// Motion for stickies: a named CSS animation that plays once, and an exit that runs before removal.
+// With reduced motion turned on, nothing animates and removals happen at once.
+$U.ANIMATIONS = 'anim-peel anim-pop anim-land anim-merge anim-vote';
+$U.reducedMotion = function () {
+  return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+};
+$U.animate = function (element, name) {
+  if (!element || !element.length || !name || $U.reducedMotion()) { return; }
+  element.removeClass($U.ANIMATIONS);
+  void element.get(0).offsetWidth; // restart the animation if the same one is still set
+  element.addClass('anim-' + name).one('animationend', function () {
+    $(this).removeClass('anim-' + name);
+  });
+};
+$U.animateOut = function (element, done) {
+  if (!element || !element.length) { done(); return; }
+  if ($U.reducedMotion()) { done(); return; }
+  element.removeClass($U.ANIMATIONS).addClass('anim-out');
+  setTimeout(done, 260);
+};
+
 // Shows only the stickies whose text contains what is typed in the search box.
 $U.filterStickies = function () {
   var text = String($('#search').val() || '').toLowerCase();

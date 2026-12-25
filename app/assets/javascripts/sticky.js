@@ -42,7 +42,8 @@ Sticky.prototype.sectionId = function () {
   return parseInt(this.element.parents('.section').attr('id').replace('section', ''), 10);
 };
 
-Sticky.prototype.attachTo = function (sectionId) {
+// animation: 'peel' (you added it), 'pop' (someone else did), 'land' (moved here), or none.
+Sticky.prototype.attachTo = function (sectionId, animation) {
   var thisSticky = this;
 
   $('#section' + sectionId + ' .points').append(this.element);
@@ -50,7 +51,9 @@ Sticky.prototype.attachTo = function (sectionId) {
 
   // Drag a sticky onto another section to move it, or onto another sticky to merge them.
   this.element.draggable({
-    revert: 'invalid', scroll: false, containment: '.whiteboard', appendTo: 'body', helper: 'clone'
+    revert: 'invalid', scroll: false, containment: '.whiteboard', appendTo: 'body', helper: 'clone',
+    start: function () { $(this).addClass('isDragSource'); },
+    stop: function () { $(this).removeClass('isDragSource'); }
   }).droppable({
     classes: { 'ui-droppable-hover': 'ui-state-highlight' },
     greedy: true,
@@ -68,6 +71,7 @@ Sticky.prototype.attachTo = function (sectionId) {
   });
   this.element.show();
   this.updateDom();
+  $U.animate(this.element, animation);
 };
 
 Sticky.prototype.merge = function (otherSticky) {
@@ -79,6 +83,7 @@ Sticky.prototype.merge = function (otherSticky) {
   var originalText = this.text;
   this.text += "\n---------------\n" + otherSticky.text;
   sticky.updateDom();
+  $U.animate(sticky.element, 'merge');
   this.edit({ 'message': this.text, 'oldmessage': originalText }, function () {
     otherSticky.remove();
   });
@@ -89,10 +94,11 @@ Sticky.prototype.merge = function (otherSticky) {
 
 Sticky.prototype.moveTo = function (section) {
   var sticky = this;
+  sticky.element.addClass('isMoving'); // stays dimmed until it lands in the new section
   this.edit({ 'section_id': section.id, 'oldmessage': sticky.text }, function () {
     sticky.edit_section(section.id, sticky.text);
-    sticky.removeFromDom();
-    Sticky.createFrom(sticky.text, sticky.votes, sticky.id).attachTo(section.id);
+    sticky.element.remove();
+    Sticky.createFrom(sticky.text, sticky.votes, sticky.id).attachTo(section.id, 'land');
   });
 };
 
@@ -116,9 +122,9 @@ Sticky.prototype.updateDom = function () {
 };
 
 Sticky.prototype.removeFromDom = function () {
-  var thisSticky = this;
-  this.element.hide('slow', function () {
-    thisSticky.element.remove();
+  var element = this.element;
+  $U.animateOut(element, function () {
+    element.remove();
   });
 };
 
@@ -167,6 +173,7 @@ Sticky.prototype.edit_vote = function (count, success) {
     type: "POST",
     success: function (result) {
       thisSticky.updateDom();
+      $U.animate(thisSticky.element.find('.voteCount'), 'vote');
       success(result);
     },
     error: function () {
