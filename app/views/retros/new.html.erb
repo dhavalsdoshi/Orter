@@ -25,16 +25,20 @@
           <div class="nameRow">
             <div class="field nameField">
               <%= label_tag(:name, "Name *") %>
-              <%= text_field_tag(:name, "", :required => "required", :pattern => "^[^.]*$", "data-message" => "Please provide name without . character", :autocomplete => "off") %>
+              <%= text_field_tag(:name, "", :required => "required", :pattern => "^[^.]*$", "data-message" => "Please provide name without . character", :placeholder => "Sprint 42 retro", :autocomplete => "off") %>
             </div>
             <div class="field">
               <%= label_tag(:description, "Description *") %>
-              <%= text_field_tag(:description, "", :required => "required", "data-message" => "Please fill in a description", :autocomplete => "off") %>
+              <%= text_field_tag(:description, "", :required => "required", "data-message" => "Please fill in a description", :placeholder => "What is this board for?", :autocomplete => "off") %>
             </div>
           </div>
           <div class="field formatField">
-            <%= label_tag(:numberOfSections, "Format") %>
-            <%= select_tag(:numberOfSections, options_for_select((1..number_of_sections).map { |v| [pluralize(v, " Section"), v] }, {}), :id => "NumberOfSections") %>
+            <span class="fieldLabel" id="formatLabel">Format</span>
+            <div class="formatChips" role="group" aria-labelledby="formatLabel"></div>
+            <div class="formatSelect">
+              <%= label_tag("NumberOfSections", "Sections") %>
+              <%= select_tag(:numberOfSections, options_for_select((1..number_of_sections).map { |v| [pluralize(v, " Section"), v] }, {}), :id => "NumberOfSections") %>
+            </div>
           </div>
           <div class="field">
             <%= label_tag(:sectionname0, "Section Title *") %>

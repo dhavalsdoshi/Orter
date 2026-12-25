@@ -64,5 +64,32 @@ $(function () {
     $('#NumberOfSections').prepend($('<option></option>').attr('value', sections.length).text(name));
   });
 
-  $('#NumberOfSections').on('change', changeNumberOfSections).trigger('change');
+  // The templates are also shown as buttons, each with one coloured bar per section.
+  // A button picks its option in the Sections list, so the list stays the single source of the choice.
+  var colours = ['#9CCBEE', '#F7A88F', '#F6C945', '#A9D99B', '#CDB9F0', '#9FDDD2'];
+  var chips = $('.formatChips');
+  $('#NumberOfSections option').each(function (index, option) {
+    if (!boardTemplates[option.text]) { return; }
+    var bars = $('<span class="bars" aria-hidden="true"></span>');
+    for (var i = 0; i < Number(option.value); i++) {
+      bars.append($('<span></span>').css('background', colours[i % colours.length]));
+    }
+    $('<button type="button" class="formatChip" aria-pressed="false"></button>')
+      .attr('data-index', index).append(bars).append(document.createTextNode(option.text))
+      .on('click', function () {
+        $('#NumberOfSections').prop('selectedIndex', index).trigger('change');
+      })
+      .appendTo(chips);
+  });
+  var markChosenChip = function () {
+    var chosen = $('#NumberOfSections').prop('selectedIndex');
+    chips.find('.formatChip').each(function () {
+      this.setAttribute('aria-pressed', String(Number(this.getAttribute('data-index')) === chosen));
+    });
+  };
+
+  // Start on the Retrospective template, which most teams use.
+  $('#NumberOfSections option').filter(function () { return this.text === 'Retrospective'; }).prop('selected', true);
+
+  $('#NumberOfSections').on('change', changeNumberOfSections).on('change', markChosenChip).trigger('change');
 });

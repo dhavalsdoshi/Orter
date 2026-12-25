@@ -157,7 +157,7 @@ body.home button.login:hover { background: transparent; text-decoration: underli
 .testDrive a { font-weight: 800; }
 
 .createCard { background: var(--paper); border-radius: 6px 6px 0 0; padding: clamp(20px, 2.8vw, 40px) clamp(20px, 2.8vw, 40px) 48px; }
-.createCard h2 { font-size: 21px; line-height: 1.2; font-weight: 700; letter-spacing: -0.015em; }
+.createCard h2 { font-size: clamp(28px, 2.8vw, 40px); line-height: 1.05; font-weight: 800; font-stretch: 108%; letter-spacing: -0.03em; }
 .createCard h4.error {
   margin: 14px 0 0; padding: 12px 14px; border-radius: 4px; background: #FBE4E1; color: var(--danger);
   font-size: 16px; font-weight: 700; letter-spacing: 0;
@@ -172,26 +172,42 @@ body.home button.login:hover { background: transparent; text-decoration: underli
   background: transparent; font-size: 21px; font-weight: 600; letter-spacing: -0.01em;
 }
 .formContainer input[type=text]:focus { border-bottom-color: var(--ink); outline: none; }
+.formContainer input[type=text]::placeholder { color: #A3ABBC; opacity: 1; }
 .formContainer #name { border-bottom-color: var(--ink); font-size: clamp(28px, 3.4vw, 48px); line-height: 1.15; font-weight: 700; letter-spacing: -0.025em; }
 .formContainer input.invalid { border-bottom-color: var(--danger) !important; }
-.formatField { max-width: 360px; }
+.formContainer .fieldLabel { font-size: 16px; font-weight: 600; color: var(--muted); }
+.formatChips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 2px; }
+.formatChip {
+  display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 8px 16px 8px 12px;
+  border: 2px solid var(--line); border-radius: 4px; background: var(--paper);
+  font-size: 16px; font-weight: 600; color: var(--ink); cursor: pointer;
+}
+.formatChip:hover { border-color: var(--muted); }
+.formatChip[aria-pressed=true] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+.formatChip .bars { display: flex; gap: 2px; width: 34px; height: 24px; flex: none; }
+.formatChip .bars span { flex: 1; border-radius: 1px; }
+.formatSelect { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-top: 6px; }
+.formatSelect label { font-size: 16px; }
+.formatSelect select { min-width: 200px; }
 .formContainer select { font-size: 19px; border-bottom-width: 3px; }
 
 /* Section titles are shown as the coloured columns the board will have */
-#sectionWrapper { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(168px, 100%), 1fr)); gap: 12px 20px; margin-top: 6px; }
+#sectionWrapper { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); gap: 16px 20px; margin-top: 8px; padding-bottom: 4px; }
 #sectionWrapper input[type=text] {
-  min-height: 104px; padding: 16px; border: 0; border-radius: 2px; background: var(--note, var(--panel));
-  font-size: 20px; line-height: 1.22; font-weight: 600;
+  /* Text sits at the top of the note, as on the board */
+  min-height: 120px; padding: 16px 16px 68px; border: 0; border-radius: 2px; background: var(--note, var(--panel));
+  box-shadow: 0 12px 12px -11px var(--lift, rgba(23, 32, 58, 0.5));
+  font-size: 20px; line-height: 1.2; font-weight: 600; letter-spacing: -0.015em;
 }
 #sectionWrapper input[type=text]::placeholder { color: rgba(23, 32, 58, 0.55); }
 #sectionWrapper input[type=text]:focus { outline: 3px solid var(--ink); outline-offset: 0; }
 #sectionWrapper input.invalid { outline: 3px solid var(--danger); }
-#sectionWrapper input:nth-of-type(6n+1) { --note: var(--sky); }
-#sectionWrapper input:nth-of-type(6n+2) { --note: var(--coral); }
-#sectionWrapper input:nth-of-type(6n+3) { --note: var(--sun); }
-#sectionWrapper input:nth-of-type(6n+4) { --note: var(--leaf); }
-#sectionWrapper input:nth-of-type(6n+5) { --note: var(--lilac); }
-#sectionWrapper input:nth-of-type(6n) { --note: var(--aqua); }
+#sectionWrapper input:nth-of-type(6n+1) { --note: var(--sky); --lift: rgba(24, 74, 110, 0.6); }
+#sectionWrapper input:nth-of-type(6n+2) { --note: var(--coral); --lift: rgba(130, 52, 28, 0.6); }
+#sectionWrapper input:nth-of-type(6n+3) { --note: var(--sun); --lift: rgba(120, 88, 0, 0.55); }
+#sectionWrapper input:nth-of-type(6n+4) { --note: var(--leaf); --lift: rgba(40, 96, 30, 0.55); }
+#sectionWrapper input:nth-of-type(6n+5) { --note: var(--lilac); --lift: rgba(72, 44, 130, 0.55); }
+#sectionWrapper input:nth-of-type(6n) { --note: var(--aqua); --lift: rgba(20, 100, 88, 0.55); }
 
 .createRow { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 20px 32px; }
 .createChecks { display: grid; gap: 14px; }
@@ -455,6 +471,7 @@ body.board .logoMark { height: 25px; }
   .navPanel { left: 0; right: auto; }
   .logoMark { height: 26px; }
   .formContainer input[type=submit] { max-width: none; }
+  #sectionWrapper input[type=text] { min-height: 84px; padding: 14px 14px 36px; font-size: 20px; }
   .devList { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 16px; }
   .devNote { padding: 10px 10px 12px; }
   .devNote::before { width: 48px; height: 16px; top: 3px; }
