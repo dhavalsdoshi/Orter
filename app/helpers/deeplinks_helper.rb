@@ -1,7 +1,8 @@
 module DeeplinksHelper
-  def get_sticky_color(section_number)
-    colors = ["yellow","orange", "green","purple","aqua","blue"]
-    colors[section_number%colors.length]
+  # Sections take colours by position, in the order the design uses: sky, coral, sun, leaf, lilac, aqua.
+  def get_sticky_color(section_position)
+    colors = ["blue", "orange", "yellow", "green", "purple", "aqua"]
+    colors[section_position % colors.length]
   end
 
   # How the board lays out its sections on a wide screen: rows of three, but two

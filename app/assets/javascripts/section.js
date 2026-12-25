@@ -45,26 +45,29 @@ Section.prototype.setupEvents = function () {
     addStickyTo(String($(textArea).val()).trim(), textArea.getAttribute('data-board-id'), textArea.getAttribute('data-board-name'));
   };
 
-  this.getDom().find('.addStickyButton').on('click', function () {
-    addStickyForm.show('slow');
-    textInputArea.trigger('focus');
+  // The Add button adds what was typed, or puts the cursor in the box when it is empty.
+  addStickyForm.on('submit', function (e) {
+    e.preventDefault();
+    if (String(textInputArea.val()).trim().length === 0) {
+      textInputArea.trigger('focus');
+      return;
+    }
+    addFromTextArea(textInputArea.get(0));
   });
 
-  // Enter adds the sticky, Escape closes the box. Leaving the box also adds what was typed.
+  // Enter adds the sticky, Escape clears the box. Leaving the box also adds what was typed.
   textInputArea.on('keydown', function (e) {
     if (e.originalEvent && e.originalEvent.isComposing) { return; }
     if (e.key === 'Enter') {
       e.preventDefault();
-      addStickyForm.hide('slow');
       addFromTextArea(this);
       return;
     }
     if (e.key === 'Escape') {
-      addStickyForm.hide('slow');
+      $(this).val('').trigger('blur');
     }
   });
   textInputArea.on('blur', function () {
-    addStickyForm.hide('slow');
     addFromTextArea(this);
   });
 };

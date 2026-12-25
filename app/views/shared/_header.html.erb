@@ -1,6 +1,9 @@
 <header class="siteHeader">
-  <div class="wrap">
-    <a class="logoLink" href="/" title="IdeaBoardz home"><%= render 'shared/logo' %></a>
+  <div class="<%= content_for?(:header_title) ? 'boardWrap' : 'wrap' %> headerRow">
+    <div class="headerStart">
+      <a class="logoLink" href="/" title="IdeaBoardz home"><%= render 'shared/logo' %></a>
+      <%= yield :header_title %>
+    </div>
     <% if menu %>
       <nav class="siteNav" aria-label="Main">
         <% if @user %>

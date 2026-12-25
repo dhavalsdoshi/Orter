@@ -96,11 +96,23 @@ Sticky.prototype.moveTo = function (section) {
   });
 };
 
+// Short notes are set large and long ones smaller, as in the design.
+Sticky.sizeFor = function (text) {
+  var length = text.replace(/\n-{3,}\n/g, ' ').length;
+  if (length < 18) { return 'noteXL'; }
+  if (length < 34) { return 'noteL'; }
+  if (length < 70) { return 'noteM'; }
+  return 'noteS';
+};
+
 Sticky.prototype.updateDom = function () {
+  var votes = this.votes || 0;
   this.element.find('.stickyText').html(this.displayText());
   this.element.attr('data-content', this.text);
   this.element.attr('title', this.titleText());
-  this.element.find('.count').html(this.votes);
+  this.element.removeClass('noteXL noteL noteM noteS').addClass(Sticky.sizeFor(this.decodedText()));
+  this.element.find('.count').html(votes);
+  this.element.find('.voteCount').attr('data-votes', votes).css('--votes', String(Math.min(votes, 6)));
 };
 
 Sticky.prototype.removeFromDom = function () {

@@ -24,8 +24,8 @@ class DeeplinksHelperTest < ActiveSupport::TestCase
   end
 
   def test_sticky_colours_repeat_every_six_sections
-    assert_equal "yellow", get_sticky_color(0)
-    assert_equal "blue", get_sticky_color(5)
-    assert_equal "yellow", get_sticky_color(6)
+    assert_equal "blue", get_sticky_color(0)
+    assert_equal "aqua", get_sticky_color(5)
+    assert_equal "blue", get_sticky_color(6)
   end
 end
