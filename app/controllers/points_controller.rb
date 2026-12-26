@@ -57,14 +57,14 @@ class PointsController < ApplicationController
   private
 
   def delete_cache_for(point)
-    Rails.cache.delete("retro_#{point.section.retro.name}_#{point.section.retro.id}")
+    point.section.retro.clear_points_cache
   end
 
   def points_json(params)
     retro_id = params[:retro_id]
     retro_name = params[:retro_name]
-    Rails.cache.fetch("retro_#{retro_name}_#{retro_id}", expires_in: 10.minutes) do
-      points = Retro.find_by!(id: retro_id, name: retro_name).points
+    Rails.cache.fetch(Retro.points_cache_key(retro_id, retro_name), expires_in: 10.minutes) do
+      points = Retro.at!(retro_id, retro_name).points
       points.to_json(:methods => :votes_count)
     end
   end

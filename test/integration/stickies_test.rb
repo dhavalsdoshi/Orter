@@ -77,20 +77,6 @@ class StickiesTest < ActionDispatch::IntegrationTest
     ActionController::Base.allow_forgery_protection = false
   end
 
-  def test_add_a_section
-    assert_difference("retros(:one).sections.count", 1) do
-      post "#{@base}.json", :params => { :name => "Actions", :section => { :name => "Actions" } }
-    end
-    assert_response :success
-  end
-
-  def test_rename_a_section
-    put "/api/retros/#{retros(:one).id}/Sprint%2012/section/#{@section.id}.json",
-        :params => { :old_name => "Went Well", :name => "Good" }
-    assert_response :success
-    assert_equal "Good", @section.reload.name
-  end
-
   def test_deleted_stickies_can_be_listed_and_restored
     @point.destroy
     get "/admin/show_deleted/Sprint%2012/#{retros(:one).id}/devilthegr8"

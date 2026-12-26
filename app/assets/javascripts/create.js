@@ -3,20 +3,7 @@
 $(function () {
   var form = $('.formContainer form');
 
-  // Each required field carries its own message in data-message, shown under the field.
-  var check = function (input) {
-    var field = $(input);
-    var messageId = input.id + 'Error';
-    var valid = input.disabled || input.checkValidity();
-    $('#' + messageId).remove();
-    if (valid) {
-      field.removeClass('invalid').removeAttr('aria-invalid aria-describedby');
-    } else {
-      field.addClass('invalid').attr({ 'aria-invalid': 'true', 'aria-describedby': messageId });
-      $('<div class="fieldError" role="alert"></div>').attr('id', messageId).text(field.attr('data-message')).insertAfter(field);
-    }
-    return valid;
-  };
+  var check = $F.check;
 
   form.on('blur', 'input[required]', function () { check(this); });
   form.on('input', 'input.invalid', function () { check(this); });
@@ -92,6 +79,25 @@ $(function () {
   $('#NumberOfSections option').filter(function () { return this.text === 'Retrospective'; }).prop('selected', true);
 
   $('#NumberOfSections').on('change', changeNumberOfSections).on('change', markChosenChip).trigger('change');
+
+  // Logging in leaves the page, so keep what was typed and put it back on return.
+  var DRAFT = 'createBoardDraft';
+  $('form[action="/auth/google_oauth2"]').on('submit', function () {
+    var typed = { format: $('#NumberOfSections').prop('selectedIndex'), values: {} };
+    form.find('input[type=text]').each(function () { typed.values[this.id] = this.value; });
+    if (!typed.values.name && !typed.values.description) { return; }
+    try { window.sessionStorage.setItem(DRAFT, JSON.stringify(typed)); } catch (e) { /* storage is off: start afresh */ }
+  });
+  try {
+    var draft = JSON.parse(window.sessionStorage.getItem(DRAFT));
+    window.sessionStorage.removeItem(DRAFT);
+    if (draft) {
+      $('#NumberOfSections').prop('selectedIndex', draft.format).trigger('change');
+      form.find('input[type=text]').each(function () {
+        if (typeof draft.values[this.id] === 'string') { this.value = draft.values[this.id]; }
+      });
+    }
+  } catch (e) { /* nothing kept */ }
 
   // The form is at the foot of the page: when creating failed, bring its error into view.
   if ($('#create .error').length) {

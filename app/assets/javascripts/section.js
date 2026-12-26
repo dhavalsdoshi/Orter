@@ -115,6 +115,15 @@ var Ideaboardz = function () {
     setTimeout(that.refreshSections, 10000);
   };
 
+  // Puts back a sticky the owner has just restored, without waiting for the next refresh.
+  this.showRestored = function (point) {
+    var section = findSectionBy(point.section_id);
+    if (!section || isAlreadyExisting(point)) { return; }
+    section.attachSticky(point, 'pop');
+    $U.filterStickies();
+    $U.sortStickies();
+  };
+
   // Stop asking the server for changes while the tab is hidden.
   var shouldPoll = true;
   document.addEventListener('visibilitychange', function () {
@@ -170,6 +179,7 @@ var Ideaboardz = function () {
 $(function () {
   var ideaBoardz = new Ideaboardz();
   ideaBoardz.init();
+  $(document).on('sticky:restored', function (e, point) { ideaBoardz.showRestored(point); });
 
   $('#largeStickyDialog').dialog({
     autoOpen: false,

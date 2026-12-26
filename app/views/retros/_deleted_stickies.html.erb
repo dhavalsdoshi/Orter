@@ -1,0 +1,13 @@
+<%# The window where a board's owner sees its deleted stickies and restores them. The list loads when it opens. %>
+<dialog class="confirmDialog panelDialog deletedDialog" aria-labelledby="deletedTitle" data-url="<%= deleted_points_path(:id => retro.id, :name => retro.name) %>">
+  <div class="panelBody">
+    <h2 id="deletedTitle" class="confirmTitle">Deleted stickies</h2>
+    <div class="panelFields">
+      <p class="deletedStatus" role="status"></p>
+      <ul class="deletedList"></ul>
+    </div>
+    <div class="confirmActions">
+      <button type="button" class="confirmOk">Done</button>
+    </div>
+  </div>
+</dialog>

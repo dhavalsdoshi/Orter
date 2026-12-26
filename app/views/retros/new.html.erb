@@ -71,6 +71,18 @@
       <% if flash[:error].present? %>
         <h4 class="error"><%= flash[:error] %></h4>
       <% end %>
+      <% unless @user %>
+        <div class="ownBoard" data-prompt="create">
+          <p>
+            <strong>You're not logged in.</strong> Log in to own the board you create, and you can rename it, add sections and restore deleted stickies later.
+            You can also create it now and log in later from this browser.
+          </p>
+          <div class="ownBoardActions">
+            <%= button_to "Log in", "/auth/google_oauth2", :params => { :origin => root_url(:anchor => "create") }, :class => "ownBoardLogin" %>
+            <button type="button" class="ownBoardLater">Not now</button>
+          </div>
+        </div>
+      <% end %>
       <div class="formContainer">
         <% number_of_sections = 10 %>
         <%= form_tag({:controller => :retros}, {:method => "post", :novalidate => ""}) do %>
