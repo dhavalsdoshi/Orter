@@ -3,6 +3,7 @@ Rails.application.routes.draw do
   get 'retros/:retro_name/:retro_id/points.:format'=>'points#index_for_retro'
 
   get 'for/:name/:id(.:format)'=>'retros#show', :as => 'retro_for'
+  patch 'for/:name/:id' => 'retros#update'
   get 'page/:name' => 'pages#show'
 
   get 'points/delete/:id.:format' =>'points#destroy'
@@ -18,15 +19,14 @@ Rails.application.routes.draw do
 
   # API Routes
   post 'api/retros(.:format)' => 'retros#create'
-  post 'api/retros/:retro_id/:retro_name/sections' => 'sections#new'
-  put 'api/retros/:retro_id/:retro_name/:section/:id' => 'sections#update'
   get 'api/retros/:id/:name(.:format)' => 'retros#show'
   post 'api/retros/:retro_id/:retro_name/sections/:section_id/points(.:format)' => 'points#create'
   delete 'api/retros/:retro_id/:retro_name/sections/:section_id/points/:id(.:format)' => 'points#destroy'
   put 'api/retros/:retro_id/:retro_name/sections/:section_id/points/:id(.:format)' => 'points#update'
   post 'api/retros/:retro_id/:retro_name/sections/:section_id/points/:point_id/votes(.:format)' => 'votes#create'
 
-  resources :retros do
+  # A board is edited at its own address, above: an id alone must never lead to a board.
+  resources :retros, :except => [:update] do
     post 'remove_from_my_board', on: :member
   end
   get '/terms' => "site#tnc"

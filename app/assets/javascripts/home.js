@@ -2,5 +2,6 @@
 //= require jquery.min
 //= require confirm_dialog
 //= require analytics
+//= require form_check
 //= require create
 //= require menu

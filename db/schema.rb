@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2020_04_03_133445) do
+ActiveRecord::Schema.define(version: 2026_12_26_060000) do
 
   create_table "deleted_points", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
     t.bigint "section_id"
@@ -19,6 +19,14 @@ ActiveRecord::Schema.define(version: 2020_04_03_133445) do
     t.datetime "updated_at", null: false
     t.datetime "deleted_at"
     t.index ["section_id"], name: "index_deleted_points_on_section_id"
+  end
+
+  create_table "former_retro_names", charset: "utf8mb4", force: :cascade do |t|
+    t.bigint "retro_id", null: false
+    t.string "name", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["retro_id"], name: "index_former_retro_names_on_retro_id"
   end
 
   create_table "points", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|

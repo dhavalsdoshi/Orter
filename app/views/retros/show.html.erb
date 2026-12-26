@@ -16,7 +16,17 @@
     <% if board_description.present? %>
       <p class="boardDescription"><%= board_description %></p>
     <% end %>
+    <% if @can_edit %>
+      <button type="button" class="editBoardButton" aria-haspopup="dialog">
+        <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M4 20l1-5L16 4l4 4L9 19z"></path></svg>
+        Edit board
+      </button>
+    <% end %>
   </div>
+<% end %>
+
+<% if flash[:error].present? && !@can_edit %>
+  <p class="boardWrap boardAlert" role="alert"><%= flash[:error] %></p>
 <% end %>
 
 <div class="boardWrap filter">
@@ -73,6 +83,8 @@
     </div>
   </div>
 </div>
+
+<%= render "edit_board", :retro => @retrospective, :board_name => board_name if @can_edit %>
 
 <% content_for :scripts do %>
   <%= javascript_include_tag "board" %>

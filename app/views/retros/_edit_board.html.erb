@@ -1,0 +1,26 @@
+<%# The window where a board's creator renames it, renames its sections and adds new ones. %>
+<dialog class="confirmDialog editBoardDialog" aria-labelledby="editBoardTitle" data-max-sections="<%= Retro::MAX_SECTIONS %>">
+  <%= form_with :url => retro_for_path(:id => retro.id, :name => retro.name), :method => :patch, :class => "editBoardForm", :html => { :novalidate => true } do %>
+    <h2 id="editBoardTitle" class="confirmTitle">Edit board</h2>
+    <div class="editFields">
+      <% if flash[:error].present? %>
+        <p class="editError" role="alert"><%= flash[:error] %></p>
+      <% end %>
+      <label for="boardName">Name</label>
+      <input type="text" id="boardName" name="board[name]" value="<%= board_name %>" maxlength="200" required pattern="[^.]*" data-message="Please provide name without . character" autocomplete="off">
+      <span class="editLabel" id="editSectionsLabel">Sections</span>
+      <div class="editSections" role="group" aria-labelledby="editSectionsLabel">
+        <% retro.sections.each_with_index do |section, index| %>
+          <div class="editSection <%= get_sticky_color(index) %>">
+            <input type="text" id="sectionName<%= section.id %>" name="board[sections][<%= section.id %>]" value="<%= CGI.unescapeHTML(section.name.to_s) %>" maxlength="200" required data-message="Please fill in a section name" aria-label="Section <%= index + 1 %> title" autocomplete="off">
+          </div>
+        <% end %>
+      </div>
+      <button type="button" class="addSectionButton">Add section</button>
+    </div>
+    <div class="confirmActions">
+      <button type="button" class="confirmCancel">Cancel</button>
+      <button type="submit" class="confirmOk">Save</button>
+    </div>
+  <% end %>
+</dialog>

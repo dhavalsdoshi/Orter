@@ -489,6 +489,48 @@ body.board .logoMark { height: 25px; }
 .confirmOk:hover { background: #2A3557; }
 .confirmOk.isDanger { border-color: var(--danger); background: var(--danger); }
 .confirmOk.isDanger:hover { border-color: #8F1D12; background: #8F1D12; }
+/* The "Edit board" window, for the board's creator */
+.editBoardButton {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 34px; margin: -6px 0; padding: 0 12px;
+  border: 2px solid var(--line); border-radius: 4px; background: transparent; color: var(--ink);
+  font-size: 15px; font-weight: 700; white-space: nowrap; cursor: pointer;
+}
+.editBoardButton:hover { border-color: var(--ink); }
+.boardAlert { margin-top: 16px; margin-bottom: 0; color: var(--danger); font-weight: 600; }
+.editBoardDialog { width: min(520px, calc(100vw - 24px)); overflow: hidden; }
+/* The fields scroll while the title and the buttons stay in view */
+.editBoardForm { display: flex; flex-direction: column; box-sizing: border-box; max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px); padding: 24px 0 20px; }
+.editBoardForm > .confirmTitle, .editBoardForm > .confirmActions { padding: 0 24px; }
+.editFields { flex: 1 1 auto; min-height: 0; overflow-y: auto; margin-top: 14px; padding: 4px 24px; }
+.editFields label, .editLabel { display: block; font-size: 16px; font-weight: 700; }
+.editFields input[type=text] {
+  display: block; width: 100%; box-sizing: border-box; min-height: 48px; padding: 10px 12px; border: 0; border-radius: 2px;
+  color: var(--ink); font-size: 18px; font-weight: 600; line-height: 1.25;
+}
+#boardName { margin: 6px 0 20px; background: var(--panel); }
+#boardName.invalid { margin-bottom: 6px; }
+#boardName + .fieldError { margin-bottom: 20px; }
+.editFields input[type=text]:focus { outline: 3px solid var(--ink); outline-offset: 0; }
+.editFields input[type=text].invalid { outline: 3px solid var(--danger); }
+.editFields input[type=text]::placeholder { color: rgba(23, 32, 58, 0.6); opacity: 1; }
+.editSections { display: grid; gap: 10px; margin-top: 8px; }
+.editSection { position: relative; }
+.editSection input[type=text] { background: var(--note); }
+.editSection .fieldError { margin-top: 6px; }
+.editSection.isNew input[type=text] { padding-right: 52px; }
+.removeNewSection {
+  position: absolute; top: 2px; right: 2px; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 2px;
+  background: transparent; color: var(--ink); font-size: 24px; line-height: 1; cursor: pointer;
+}
+.removeNewSection:hover { background: rgba(255, 255, 255, 0.45); }
+.addSectionButton {
+  width: 100%; min-height: 48px; margin: 10px 0 4px; border: 2px dashed #A3ABBC; border-radius: 2px; background: transparent;
+  color: var(--ink); font-size: 16px; font-weight: 700; cursor: pointer;
+}
+.addSectionButton:hover { border-color: var(--ink); }
+.addSectionButton[hidden] { display: none; }
+.editError { margin: 0 0 16px; color: var(--danger); font-weight: 600; }
+.editBoardForm .confirmOk:disabled { opacity: 0.7; cursor: default; }
 .confirmActions button:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
 @media (max-width: 420px) {
   .confirmPreview { flex-direction: column; align-items: stretch; }
@@ -570,6 +612,7 @@ body.board .logoMark { height: 25px; }
   body.board .headerStart { display: contents; }
   body.board .boardTitleRow { order: 3; flex-basis: 100%; }
   body.board .logoMark { height: 21px; }
+  .editBoardButton { min-height: 40px; margin: 6px 0 0; }
   body.board button.login { padding: 0 14px; }
   /* The nav wraps under the logo here, so menus open from the nav's left edge and stay on screen. */
   .siteNav { position: relative; }

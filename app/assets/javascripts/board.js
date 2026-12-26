@@ -9,3 +9,5 @@
 //= require section
 //= require touch_drag
 //= require menu
+//= require form_check
+//= require edit_board
