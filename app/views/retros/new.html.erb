@@ -110,6 +110,9 @@
             </div>
             <%= submit_tag("Create") %>
           </div>
+          <% unless @user %>
+            <p class="guestHint">You're not logged in. That's fine: create the board now, then log in from this browser to own it and change it later.</p>
+          <% end %>
         <% end %>
       </div>
     </div>

@@ -29,6 +29,23 @@
   <p class="boardWrap boardAlert" role="alert"><%= flash[:error] %></p>
 <% end %>
 
+<% if @can_claim %>
+  <div class="boardWrap">
+    <div class="ownBoard" data-board-id="<%= @retrospective.id %>">
+      <p>
+        <strong>You made this board.</strong> Log in to own it, and you can rename it and add sections later.
+        <% if @other_guest_boards.positive? %>
+          You'll also own the <%= pluralize(@other_guest_boards, "other board") %> you made in this browser.
+        <% end %>
+      </p>
+      <div class="ownBoardActions">
+        <%= button_to "Log in to own it", "/auth/google_oauth2", :class => "ownBoardLogin" %>
+        <button type="button" class="ownBoardLater">Not now</button>
+      </div>
+    </div>
+  </div>
+<% end %>
+
 <div class="boardWrap filter">
   <div class="sort">
     <% if @retrospective.sections.length > 1 %>

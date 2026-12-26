@@ -22,6 +22,7 @@ class RetrosController < ApplicationController
       return
     end
     if verify_recaptcha(timeout: 60) && @retro.save
+      remember_guest_board(@retro) unless current_user
       flash[:notice] = 'Retro was successfully created.'
       redirect_to retro_for_url(:id => @retro.id.to_s, :name => @retro.name)
     else
@@ -41,6 +42,9 @@ class RetrosController < ApplicationController
     end
     add_current_user(@retrospective)
     @can_edit = @retrospective.editable_by?(current_user)
+    # Made in this browser by someone who had not logged in: they can still become its owner.
+    @can_claim = current_user.nil? && guest_board_ids.include?(@retrospective.id) && @retrospective.user_id.nil?
+    @other_guest_boards = guest_boards.where.not(:id => @retrospective.id).count if @can_claim
     respond_to do |format|
       format.html{render :action => :show}
       format.json{render :json => @retrospective.to_json(:include => {:sections => {:only => [:name, :id]}}, :except => [:created_at, :updated_at]) }
