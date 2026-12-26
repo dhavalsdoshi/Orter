@@ -257,7 +257,8 @@ body.home .siteFooter { margin-top: 0; }
 body.board { background: var(--paper); font-size: 16px; line-height: 1.4; }
 body.board .siteHeader .headerRow { padding-top: 14px; padding-bottom: 14px; }
 body.board .logoMark { height: 25px; }
-.headerStart { flex: 1 1 300px; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0 20px; }
+/* Baseline, so the logo's letters and the board name sit on one line (the logo's sticky dot rises above it). */
+.headerStart { flex: 1 1 300px; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 20px; }
 .boardTitleRow { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; min-width: 0; }
 .ideaBoardTitle { font-size: 23px; line-height: 1.2; font-weight: 750; letter-spacing: -0.02em; overflow-wrap: anywhere; }
 .boardDescription { margin: 0; color: var(--muted); font-size: 16px; overflow-wrap: anywhere; }
