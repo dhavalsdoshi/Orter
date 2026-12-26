@@ -54,6 +54,18 @@ class ExportsTest < ActiveSupport::TestCase
     assert_equal note.gsub(/\s/, ""), parts.join.gsub(/\s/, "")
   end
 
+  def test_pdf_parts_the_texts_of_a_merged_note
+    rows = RetroPdf.new(nil).send(:note_rows, "first\n---------------\nsecond\n---------------\n")
+    assert_equal [["first", nil], ["second", :merged]], rows
+    assert_equal [["", nil]], RetroPdf.new(nil).send(:note_rows, "")
+  end
+
+  def test_pdf_is_branded
+    pdf = RetroPdf.new(board("S" => ["a"])).render
+    assert_match "https://ideaboardz.com", pdf
+    assert_match "/Creator", pdf
+  end
+
   def test_arabic_letters_join
     # Beginning, middle and end shapes, then lam and alef as one letter.
     assert_equal "\uFECB\uFEE4\uFEDE", ArabicLetters.join("عمل")

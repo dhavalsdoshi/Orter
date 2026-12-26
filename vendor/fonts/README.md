@@ -3,7 +3,8 @@ Prawn embeds just the letters a board uses, so the PDFs stay small.
 
 | Font | Used for | Licence |
 |---|---|---|
-| Noto Sans | Latin, Cyrillic, Greek, Vietnamese | OFL.txt |
+| Archivo (the site's font, made from the variable font at weights 450 and 750) | Latin, Vietnamese | OFL.txt |
+| Noto Sans | Cyrillic, Greek | OFL.txt |
 | Noto Sans Thai, Noto Sans Devanagari | Thai, Hindi and Marathi | OFL.txt |
 | Noto Emoji (regular weight, made from the variable font) | Emoji, in one colour | OFL.txt |
 | DejaVu Sans | Arabic, Persian, Hebrew, arrows and symbols | DejaVu-LICENSE.txt |
