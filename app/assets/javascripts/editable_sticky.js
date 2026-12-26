@@ -14,13 +14,9 @@ EditableSticky.prototype.show = function () {
   this.dialog.find('.stickyText').val(this.sticky.decodedText());
   this.dialog.find('.voteCountContainer .count').html(this.sticky.votes);
   this.dialog.find('.removeStickyButton').off('click').on('click', function () {
-    var afterwards = {
-      you: 'You can restore it later from Deleted stickies.',
-      someone: 'Only the board’s owner can bring it back.'
-    }[$('meta[name="boardOwner"]').attr('content')] || 'This can’t be undone.';
     $C.confirm({
       title: 'Delete this sticky?',
-      message: 'It is removed for everyone on this board. ' + afterwards,
+      message: 'It is removed for everyone on this board. This can’t be undone.',
       notes: [{ text: thisSticky.sticky.decodedText(), colour: colorOfSticky, votes: thisSticky.sticky.votes }],
       confirmText: 'Delete',
       danger: true,

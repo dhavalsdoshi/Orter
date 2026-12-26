@@ -8,7 +8,6 @@
 <% content_for :head do %>
   <meta name="retroId" content="<%= @retrospective.id %>">
   <meta name="retroName" content="<%= @retrospective.name %>">
-  <meta name="boardOwner" content="<%= @can_edit ? "you" : @retrospective.user_id ? "someone" : "nobody" %>">
 <% end %>
 
 <% content_for :header_title do %>
