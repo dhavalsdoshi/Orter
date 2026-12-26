@@ -313,6 +313,8 @@ body.board .logoMark { height: 25px; }
 .addStickyButton:hover { text-decoration: underline; text-underline-offset: 3px; }
 
 .points { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; min-height: 60px; align-items: start; align-content: start; }
+/* Set by $U.packStickies: 4px rows that each sticky spans by its height, for a masonry wall. */
+.points.isPacked { grid-auto-rows: 4px; row-gap: 0; }
 .sections.cols-2 .points { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
 .sections.cols-1 .points, .sections:has(> .section.full) .points { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
 

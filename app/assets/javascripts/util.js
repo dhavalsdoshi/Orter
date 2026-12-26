@@ -49,6 +49,58 @@ $U.filterStickies = function () {
     var matches = text.length === 0 || (this.textContent || '').toLowerCase().indexOf(text) >= 0;
     $(this).toggle(matches);
   });
+  $U.packStickies();
+};
+
+// Packs each section's stickies like a masonry wall: every sticky keeps one
+// column and its own height, and the next sticky moves up into the space under
+// a shorter one instead of waiting for the tallest note in the row.
+// The grid has 4px rows; each sticky spans as many as its height plus the gap.
+// Notes are placed in order, so sorting by votes or time still reads left to right.
+$U.PACK_ROW = 4;
+$U.PACK_GAP = 12;
+$U.packStickies = function (points) {
+  $(points || '.section .points').each(function () {
+    this.classList.add('isPacked');
+    $(this).children('.sticky').each(function () {
+      if (this.style.display === 'none') { return; }
+      // offsetHeight is the laid-out height, unaffected by the add/move animations' transforms.
+      this.style.gridRowEnd = 'span ' + Math.ceil((this.offsetHeight + $U.PACK_GAP) / $U.PACK_ROW);
+    });
+  });
+};
+
+// Re-packs a section whenever its stickies change, its width changes or web fonts finish loading.
+$U.watchPacking = function () {
+  var queued = [];
+  var schedule = function (points) {
+    if (queued.indexOf(points) >= 0) { return; }
+    queued.push(points);
+    if (queued.length === 1) {
+      window.requestAnimationFrame(function () {
+        var batch = queued; queued = [];
+        batch.forEach(function (p) { $U.packStickies(p); });
+      });
+    }
+  };
+  $('.section .points').each(function () {
+    var points = this, width = 0;
+    if (window.MutationObserver) {
+      new MutationObserver(function () { schedule(points); }).observe(points, {
+        childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['class']
+      });
+    }
+    if (window.ResizeObserver) {
+      new ResizeObserver(function () {
+        var now = Math.round(points.getBoundingClientRect().width);
+        if (now !== width) { width = now; schedule(points); }
+      }).observe(points);
+    }
+    $U.packStickies(points);
+  });
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(function () { $U.packStickies(); });
+  }
 };
 
 // Shows one section, or all of them, as chosen in "View Section".

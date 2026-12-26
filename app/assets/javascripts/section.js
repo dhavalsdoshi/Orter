@@ -187,6 +187,7 @@ $(function () {
     }
   });
 
+  $U.watchPacking();
   $('#sortBy').on('change', $U.sortStickies).trigger('change');
   $('#sortBy').on('change', function () {
     $a.trackEvent('board', 'sortBy', $('#sortBy').val());
