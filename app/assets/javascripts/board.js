@@ -12,3 +12,4 @@
 //= require form_check
 //= require edit_board
 //= require own_board
+//= require deleted_stickies

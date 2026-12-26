@@ -5,3 +5,4 @@
 //= require form_check
 //= require create
 //= require menu
+//= require own_board

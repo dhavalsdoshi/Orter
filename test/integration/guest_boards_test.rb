@@ -117,9 +117,9 @@ class GuestBoardsTest < ActionDispatch::IntegrationTest
 
   def test_guests_are_told_on_the_create_form
     get "/"
-    assert_select ".guestHint", 1
+    assert_select "#create .ownBoard", /not logged in/i
     sign_in_as users(:asha)
     get "/"
-    assert_select ".guestHint", 0
+    assert_select ".ownBoard", 0
   end
 end

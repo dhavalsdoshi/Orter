@@ -4,6 +4,8 @@ Rails.application.routes.draw do
 
   get 'for/:name/:id(.:format)'=>'retros#show', :as => 'retro_for'
   patch 'for/:name/:id' => 'retros#update'
+  get 'for/:name/:id/deleted' => 'deleted_points#index', :as => 'deleted_points'
+  post 'for/:name/:id/deleted/:point_id/restore' => 'deleted_points#restore', :as => 'restore_deleted_point'
   get 'page/:name' => 'pages#show'
 
   get 'points/delete/:id.:format' =>'points#destroy'

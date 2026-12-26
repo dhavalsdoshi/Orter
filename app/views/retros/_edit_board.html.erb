@@ -1,8 +1,8 @@
 <%# The window where a board's creator renames it, renames its sections and adds new ones. %>
-<dialog class="confirmDialog editBoardDialog" aria-labelledby="editBoardTitle" data-max-sections="<%= Retro::MAX_SECTIONS %>">
-  <%= form_with :url => retro_for_path(:id => retro.id, :name => retro.name), :method => :patch, :class => "editBoardForm", :html => { :novalidate => true } do %>
+<dialog class="confirmDialog panelDialog editBoardDialog" aria-labelledby="editBoardTitle" data-max-sections="<%= Retro::MAX_SECTIONS %>">
+  <%= form_with :url => retro_for_path(:id => retro.id, :name => retro.name), :method => :patch, :class => "panelBody", :html => { :novalidate => true } do %>
     <h2 id="editBoardTitle" class="confirmTitle">Edit board</h2>
-    <div class="editFields">
+    <div class="panelFields">
       <% if flash[:error].present? %>
         <p class="editError" role="alert"><%= flash[:error] %></p>
       <% end %>

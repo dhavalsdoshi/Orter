@@ -80,6 +80,25 @@ $(function () {
 
   $('#NumberOfSections').on('change', changeNumberOfSections).on('change', markChosenChip).trigger('change');
 
+  // Logging in leaves the page, so keep what was typed and put it back on return.
+  var DRAFT = 'createBoardDraft';
+  $('form[action="/auth/google_oauth2"]').on('submit', function () {
+    var typed = { format: $('#NumberOfSections').prop('selectedIndex'), values: {} };
+    form.find('input[type=text]').each(function () { typed.values[this.id] = this.value; });
+    if (!typed.values.name && !typed.values.description) { return; }
+    try { window.sessionStorage.setItem(DRAFT, JSON.stringify(typed)); } catch (e) { /* storage is off: start afresh */ }
+  });
+  try {
+    var draft = JSON.parse(window.sessionStorage.getItem(DRAFT));
+    window.sessionStorage.removeItem(DRAFT);
+    if (draft) {
+      $('#NumberOfSections').prop('selectedIndex', draft.format).trigger('change');
+      form.find('input[type=text]').each(function () {
+        if (typeof draft.values[this.id] === 'string') { this.value = draft.values[this.id]; }
+      });
+    }
+  } catch (e) { /* nothing kept */ }
+
   // The form is at the foot of the page: when creating failed, bring its error into view.
   if ($('#create .error').length) {
     var card = document.getElementById('create');

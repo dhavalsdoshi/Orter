@@ -502,32 +502,33 @@ body.board .logoMark { height: 25px; }
 .ownBoardActions .ownBoardLater { border-color: transparent; background: transparent; color: var(--ink); }
 .ownBoardActions .ownBoardLater:hover { background: rgba(23, 32, 58, 0.08); }
 .boardsClaimed { margin: 16px 0 0; padding: 12px 16px; }
-.guestHint { margin: 16px 0 0; color: var(--muted); font-size: 16px; }
+.createCard .ownBoard { margin-top: 18px; }
 
 /* The "Edit board" window, for the board's creator */
-.editBoardButton {
+.ownerTools { display: flex; flex-wrap: wrap; gap: 8px; }
+.editBoardButton, .deletedStickiesButton {
   display: inline-flex; align-items: center; gap: 6px; min-height: 34px; margin: -6px 0; padding: 0 12px;
   border: 2px solid var(--line); border-radius: 4px; background: transparent; color: var(--ink);
   font-size: 15px; font-weight: 700; white-space: nowrap; cursor: pointer;
 }
-.editBoardButton:hover { border-color: var(--ink); }
+.editBoardButton:hover, .deletedStickiesButton:hover { border-color: var(--ink); }
 .boardAlert { margin-top: 16px; margin-bottom: 0; color: var(--danger); font-weight: 600; }
-.editBoardDialog { width: min(520px, calc(100vw - 24px)); overflow: hidden; }
+.panelDialog { width: min(520px, calc(100vw - 24px)); overflow: hidden; }
 /* The fields scroll while the title and the buttons stay in view */
-.editBoardForm { display: flex; flex-direction: column; box-sizing: border-box; max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px); padding: 24px 0 20px; }
-.editBoardForm > .confirmTitle, .editBoardForm > .confirmActions { padding: 0 24px; }
-.editFields { flex: 1 1 auto; min-height: 0; overflow-y: auto; margin-top: 14px; padding: 4px 24px; }
-.editFields label, .editLabel { display: block; font-size: 16px; font-weight: 700; }
-.editFields input[type=text] {
+.panelBody { display: flex; flex-direction: column; box-sizing: border-box; max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px); padding: 24px 0 20px; }
+.panelBody > .confirmTitle, .panelBody > .confirmActions { padding: 0 24px; }
+.panelFields { flex: 1 1 auto; min-height: 0; overflow-y: auto; margin-top: 14px; padding: 4px 24px; }
+.panelFields label, .editLabel { display: block; font-size: 16px; font-weight: 700; }
+.panelFields input[type=text] {
   display: block; width: 100%; box-sizing: border-box; min-height: 48px; padding: 10px 12px; border: 0; border-radius: 2px;
   color: var(--ink); font-size: 18px; font-weight: 600; line-height: 1.25;
 }
 #boardName { margin: 6px 0 20px; background: var(--panel); }
 #boardName.invalid { margin-bottom: 6px; }
 #boardName + .fieldError { margin-bottom: 20px; }
-.editFields input[type=text]:focus { outline: 3px solid var(--ink); outline-offset: 0; }
-.editFields input[type=text].invalid { outline: 3px solid var(--danger); }
-.editFields input[type=text]::placeholder { color: rgba(23, 32, 58, 0.6); opacity: 1; }
+.panelFields input[type=text]:focus { outline: 3px solid var(--ink); outline-offset: 0; }
+.panelFields input[type=text].invalid { outline: 3px solid var(--danger); }
+.panelFields input[type=text]::placeholder { color: rgba(23, 32, 58, 0.6); opacity: 1; }
 .editSections { display: grid; gap: 10px; margin-top: 8px; }
 .editSection { position: relative; }
 .editSection input[type=text] { background: var(--note); }
@@ -545,7 +546,20 @@ body.board .logoMark { height: 25px; }
 .addSectionButton:hover { border-color: var(--ink); }
 .addSectionButton[hidden] { display: none; }
 .editError { margin: 0 0 16px; color: var(--danger); font-weight: 600; }
-.editBoardForm .confirmOk:disabled { opacity: 0.7; cursor: default; }
+/* The "Deleted stickies" window, for the board's owner */
+.deletedStatus { margin: 0 0 12px; color: var(--ink-soft); font-weight: 600; }
+.deletedStatus[hidden] { display: none; }
+.deletedList { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.deletedSticky { padding: 12px 14px; border-radius: 2px; background: var(--note); }
+.deletedText { font-size: 17px; line-height: 1.3; font-weight: 600; white-space: pre-line; overflow-wrap: anywhere; }
+.deletedFoot { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-top: 10px; font-size: 14px; line-height: 1.4; }
+.deletedFoot > span { min-width: 0; overflow-wrap: anywhere; }
+.restoreForm { flex: none; margin: 0; }
+.restoreButton, .deletedMore button { min-height: 40px; padding: 0 14px; border: 2px solid var(--ink); border-radius: 4px; background: transparent; color: var(--ink); font-size: 15px; font-weight: 700; cursor: pointer; }
+.restoreButton:hover { background: var(--ink); color: var(--paper); }
+.restoreButton:disabled { opacity: 0.6; }
+.deletedMore button { width: 100%; }
+.panelBody .confirmOk:disabled { opacity: 0.7; cursor: default; }
 .confirmActions button:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
 @media (max-width: 420px) {
   .confirmPreview { flex-direction: column; align-items: stretch; }
@@ -627,7 +641,7 @@ body.board .logoMark { height: 25px; }
   body.board .headerStart { display: contents; }
   body.board .boardTitleRow { order: 3; flex-basis: 100%; }
   body.board .logoMark { height: 21px; }
-  .editBoardButton { min-height: 40px; margin: 6px 0 0; }
+  .editBoardButton, .deletedStickiesButton { min-height: 40px; margin: 6px 0 0; }
   body.board button.login { padding: 0 14px; }
   /* The nav wraps under the logo here, so menus open from the nav's left edge and stay on screen. */
   .siteNav { position: relative; }

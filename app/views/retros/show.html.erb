@@ -8,6 +8,7 @@
 <% content_for :head do %>
   <meta name="retroId" content="<%= @retrospective.id %>">
   <meta name="retroName" content="<%= @retrospective.name %>">
+  <meta name="boardOwner" content="<%= @can_edit ? "you" : @retrospective.user_id ? "someone" : "nobody" %>">
 <% end %>
 
 <% content_for :header_title do %>
@@ -17,10 +18,16 @@
       <p class="boardDescription"><%= board_description %></p>
     <% end %>
     <% if @can_edit %>
-      <button type="button" class="editBoardButton" aria-haspopup="dialog">
-        <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M4 20l1-5L16 4l4 4L9 19z"></path></svg>
-        Edit board
-      </button>
+      <div class="ownerTools">
+        <button type="button" class="editBoardButton" aria-haspopup="dialog">
+          <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M4 20l1-5L16 4l4 4L9 19z"></path></svg>
+          Edit board
+        </button>
+        <button type="button" class="deletedStickiesButton" aria-haspopup="dialog">
+          <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v5h5M4.6 9A8 8 0 1 1 4 13"></path></svg>
+          Deleted stickies
+        </button>
+      </div>
     <% end %>
   </div>
 <% end %>
@@ -31,9 +38,9 @@
 
 <% if @can_claim %>
   <div class="boardWrap">
-    <div class="ownBoard" data-board-id="<%= @retrospective.id %>">
+    <div class="ownBoard" data-prompt="<%= @retrospective.id %>">
       <p>
-        <strong>You made this board.</strong> Log in to own it, and you can rename it and add sections later.
+        <strong>You made this board.</strong> Log in to own it, and you can rename it, add sections and restore deleted stickies later.
         <% if @other_guest_boards.positive? %>
           You'll also own the <%= pluralize(@other_guest_boards, "other board") %> you made in this browser.
         <% end %>
@@ -102,6 +109,7 @@
 </div>
 
 <%= render "edit_board", :retro => @retrospective, :board_name => board_name if @can_edit %>
+<%= render "deleted_stickies", :retro => @retrospective if @can_edit %>
 
 <% content_for :scripts do %>
   <%= javascript_include_tag "board" %>
