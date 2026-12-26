@@ -111,12 +111,16 @@ class BoardsTest < ActionDispatch::IntegrationTest
   end
 
   def test_export_to_excel
-    get "/retros/export/#{retros(:one).id}/Sprint%2012.xls"
+    get "/retros/export/#{retros(:one).id}/Sprint%2012.xlsx"
     assert_response :success
-    assert_equal "text/xls", response.media_type
-    sheets = Nokogiri::XML(response.body).remove_namespaces!
-    assert_equal ["Went Well", "To Improve"].sort, sheets.xpath("//Worksheet/@Name").map(&:value).sort
-    assert_includes sheets.xpath("//Data").map(&:text), "Deploys & rollbacks"
+    assert_equal "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", response.media_type
+    assert_match(/attachment; filename="Sprint 12.xlsx"/, response.headers["Content-Disposition"])
+    assert response.body.start_with?("PK"), "an .xlsx file is a zip archive"
+  end
+
+  def test_old_excel_address_leads_to_the_new_file
+    get "/retros/export/#{retros(:one).id}/Sprint%2012.xls"
+    assert_redirected_to "/retros/export/#{retros(:one).id}/Sprint%2012.xlsx"
   end
 
   def test_static_pages

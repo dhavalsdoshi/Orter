@@ -29,7 +29,7 @@
             <summary>Export</summary>
             <ul class="navPanel">
               <li><%= link_to 'PDF', export_path(:id => @retrospective.id, :name => @retrospective.name, :format => 'pdf'), :target => '_blank' %></li>
-              <li><%= link_to 'Excel', export_path(:id => @retrospective.id, :name => @retrospective.name, :format => 'xls'), :target => '_blank' %></li>
+              <li><%= link_to 'Excel', export_path(:id => @retrospective.id, :name => @retrospective.name, :format => 'xlsx'), :target => '_blank' %></li>
             </ul>
           </details>
         <% end %>

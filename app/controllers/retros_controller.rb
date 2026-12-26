@@ -52,11 +52,13 @@ class RetrosController < ApplicationController
   end
 
   def export
-    @retro = Retro.find_by!(id: params[:id], name: params[:name])
-    headers["Content-Disposition"] = "attachment; filename=\"#{@retro.name}.#{params[:format]}\""
-    respond_to do|format|
-      format.pdf {send_data RetroPdf.new(@retro).render, :type => :pdf, :filename => "#{@retro.name}.pdf"}
-      format.xls {render :layout =>false}
+    @retro = Retro.includes(:sections => { :points => :votes }).find_by!(id: params[:id], name: params[:name])
+    filename = CGI.unescapeHTML(@retro.name)
+    respond_to do |format|
+      format.pdf { send_data RetroPdf.new(@retro).render, :type => :pdf, :filename => "#{filename}.pdf" }
+      format.xlsx { send_data RetroSpreadsheet.new(@retro).render, :type => :xlsx, :filename => "#{filename}.xlsx" }
+      # The address of the Excel export before it became a real workbook.
+      format.xls { redirect_to export_path(:id => @retro.id, :name => @retro.name, :format => "xlsx") }
     end
   end
 

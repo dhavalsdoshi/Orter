@@ -8,6 +8,7 @@ gem 'mysql2'
 
 gem 'prawn'
 gem 'prawn-table'
+gem 'caxlsx'
 
 gem 'recaptcha', :require => 'recaptcha/rails'
 gem 'figaro'
