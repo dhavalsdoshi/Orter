@@ -1,7 +1,7 @@
 <% color = get_sticky_color(section_counter) %>
 <section class="section <%= color %>" data-color="<%= color %>" id="section<%= section.id %>">
   <div class="sectionTitleArea">
-    <h2 class="sectionTitle"><%= raw section.name %></h2>
+    <h2 class="sectionTitle"><%= CGI.unescapeHTML(section.name.to_s) %></h2>
   </div>
   <form class="addStickyForm" action="#" novalidate>
     <textarea class="stickyText" rows="1" maxlength="140" data-board-id="<%= board_id %>" data-board-name="<%= board_name %>" aria-label="New sticky for <%= strip_tags(section.name) %>" placeholder="Write your idea"></textarea>

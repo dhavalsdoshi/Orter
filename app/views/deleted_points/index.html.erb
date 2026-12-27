@@ -1,0 +1,14 @@
+<% @points.each do |point| %>
+  <% section, position = @sections[point.section_id] %>
+  <li class="deletedSticky <%= get_sticky_color(position) %>">
+    <div class="deletedText"><%= CGI.unescapeHTML(point.message.to_s).gsub(/\n-{3,}(?:\n|\z)/, "\n").strip %></div>
+    <div class="deletedFoot">
+      <span>
+        <%= CGI.unescapeHTML(section.name.to_s) %><% if @votes[point.id] %>, <%= pluralize(@votes[point.id], "vote") %><% end %>
+        <% if point.deleted_at %><br>Deleted <time datetime="<%= point.deleted_at.utc.iso8601 %>"><%= point.deleted_at.strftime("%-d %b %Y") %></time><% end %>
+      </span>
+      <%= button_to "Restore", restore_deleted_point_path(:id => @retrospective.id, :name => @retrospective.name, :point_id => point.id), :class => "restoreButton", :form_class => "restoreForm" %>
+    </div>
+  </li>
+<% end %>
+<% if @more %><li class="deletedMore"><button type="button">Show older</button></li><% end %>

@@ -44,3 +44,6 @@ jQuery and jQuery UI are vendored in vendor/assets/javascripts.
 
 Set SECRET_KEY_BASE in the environment, then run bin/rails assets:precompile and
 restart Puma after each deploy.
+
+Optional features are off until switched on in the environment. Restart the app after a change.
+  RESTORE_STICKIES=true   a board's owner can see and restore its deleted stickies

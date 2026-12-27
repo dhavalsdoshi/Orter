@@ -34,6 +34,7 @@
 </head>
 <body class="<%= yield :body_class %>">
   <%= render 'shared/header', :menu => !content_for?(:no_menu) %>
+  <%= render 'shared/boards_claimed' if flash[:boards_claimed] %>
   <%= content_for?(:page_content) ? yield(:page_content) : yield %>
   <%= render 'shared/footer' unless content_for?(:no_footer) %>
   <%= yield :scripts %>

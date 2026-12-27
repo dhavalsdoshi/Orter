@@ -1,4 +1,6 @@
 class ApplicationController < ActionController::Base
+  include GuestBoards
+
   helper :all # include all helpers, all the time
 
   # The board pages and the JSON API send no CSRF token, so a request without one

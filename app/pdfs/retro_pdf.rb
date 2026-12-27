@@ -52,20 +52,6 @@ class RetroPdf
     end
   end
 
-  # Shows votes as the board does: a dot for each vote, up to six, then the number.
-  class VotesCell < NoteCell
-    DOTS = 6
-    RADIUS = 2.6
-    STEP = 8
-
-    def draw_content
-      dots = [content.to_i, DOTS].min
-      @pdf.fill_color INK
-      dots.times { |dot| @pdf.fill_circle [RADIUS + dot * STEP, @pdf.cursor - 7], RADIUS }
-      @pdf.indent(dots.zero? ? 0 : dots * STEP + 3) { super }
-    end
-  end
-
   def initialize(retro)
     @retro = retro
   end
@@ -149,7 +135,7 @@ class RetroPdf
         look = { :background_color => colour.pale, :padding => [above, 10, below, 10], :leading => 2, :borders => [] }
         look.merge!(:borders => [:top], :border_width => border[0], :border_color => border[1]) if border
         votes = number.zero? ? point.votes.length.to_s : ""
-        rows << [cell(part, look), VotesCell.new(@pdf, [0, 0], look.merge(:content => votes))]
+        rows << [cell(part, look), cell(votes, look)]
       end
     end
 
