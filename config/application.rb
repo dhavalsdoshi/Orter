@@ -23,6 +23,10 @@ module Gorter
     # Docker points this at config/database.docker.yml, so a local database.yml is left alone.
     config.paths["config/database"] = ENV["DATABASE_CONFIG"] if ENV["DATABASE_CONFIG"]
 
+    # Features that are off until switched on in the server's environment.
+    # RESTORE_STICKIES=true lets a board's owner see and restore its deleted stickies.
+    config.x.restore_stickies = ENV["RESTORE_STICKIES"] == "true"
+
     # Settings in config/environments/* take precedence over those specified here.
     # Application configuration should go into files in config/initializers
     # -- all .rb files in that directory are automatically loaded.

@@ -3,6 +3,7 @@ require File.dirname(__FILE__) + '/../test_helper'
 class DeletedStickiesTest < ActionDispatch::IntegrationTest
   # The host in config/omniauth.yml, where OmniAuth sends the callback.
   setup do
+    Rails.configuration.x.restore_stickies = true
     host! "localhost:3000"
     @board = retros(:one)
     @board.update!(:created_by => users(:asha))
@@ -10,6 +11,8 @@ class DeletedStickiesTest < ActionDispatch::IntegrationTest
     @point.destroy
     @list = "/for/Sprint%2012/#{@board.id}/deleted"
   end
+
+  teardown { Rails.configuration.x.restore_stickies = false }
 
   def restore(point = @point, list: @list)
     post "#{list}/#{point.id}/restore"
@@ -30,6 +33,30 @@ class DeletedStickiesTest < ActionDispatch::IntegrationTest
     assert Point.exists?(@point.id)
     get @list
     assert_select ".deletedSticky", 0
+  end
+
+  def test_nothing_shows_while_the_feature_is_off
+    Rails.configuration.x.restore_stickies = false
+    sign_in_as users(:asha)
+    get "/for/Sprint%2012/#{@board.id}"
+    assert_select ".editBoardButton", 1
+    assert_select ".deletedStickiesButton, .deletedDialog", 0
+    assert_raises(ActionController::RoutingError) { get @list }
+    assert_raises(ActionController::RoutingError) { restore }
+    assert_not Point.exists?(@point.id)
+    get "/signout"
+    ["/", "/page/faq"].each do |page|
+      get page
+      assert_match(/add sections later/, response.body)
+      assert_no_match(/restore/i, response.body)
+    end
+  end
+
+  def test_the_prompts_mention_restoring_while_it_is_on
+    ["/", "/page/faq"].each do |page|
+      get page
+      assert_match(/add sections and restore deleted stickies later/, response.body)
+    end
   end
 
   def test_nobody_else_can_see_or_restore

@@ -26,6 +26,15 @@ module ApplicationHelper
     SITE_URL + path
   end
 
+  def restore_stickies?
+    Rails.configuration.x.restore_stickies
+  end
+
+  # What owning a board lets someone do, for the prompts to log in.
+  def owner_can(board)
+    restore_stickies? ? "rename #{board}, add sections and restore deleted stickies" : "rename #{board} and add sections"
+  end
+
   def share_image_url
     "#{SITE_URL}/og-image.png"
   end

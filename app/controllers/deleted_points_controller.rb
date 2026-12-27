@@ -2,7 +2,7 @@
 class DeletedPointsController < ApplicationController
   PER_PAGE = 50
 
-  before_action :find_own_board
+  before_action :require_feature, :find_own_board
 
   # A page of the list, newest first. shown is how many the window already has.
   def index
@@ -23,6 +23,11 @@ class DeletedPointsController < ApplicationController
   end
 
   private
+
+  # While the feature is off, its addresses do not exist for anyone.
+  def require_feature
+    raise ActionController::RoutingError, "Not Found" unless helpers.restore_stickies?
+  end
 
   def find_own_board
     @retrospective = Retro.at!(params[:id], params[:name])

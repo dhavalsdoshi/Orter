@@ -74,7 +74,7 @@
       <% unless @user %>
         <div class="ownBoard" data-prompt="create">
           <p>
-            <strong>You're not logged in.</strong> Log in to own the board you create, and you can rename it, add sections and restore deleted stickies later.
+            <strong>You're not logged in.</strong> Log in to own the board you create, and you can <%= owner_can("it") %> later.
             You can also create it now and log in later from this browser.
           </p>
           <div class="ownBoardActions">
