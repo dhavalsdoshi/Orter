@@ -113,6 +113,24 @@ class StickiesTest < ActionDispatch::IntegrationTest
     assert_response :created
   end
 
+  def test_vote_needs_the_stickys_own_board
+    vote = "sections/#{@section.id}/points/#{@point.id}/votes.json"
+    assert_no_difference("Vote.count") do
+      post "/api/retros/#{retros(:one).id}/Guess/#{vote}"
+      assert_response :unprocessable_entity
+      post "/api/retros/#{retros(:two).id}/Another%20board/#{vote}"
+      assert_response :unprocessable_entity
+      assert_raises(ActionController::RoutingError) { post "/points/#{@point.id}/votes.json" }
+    end
+    retros(:one).edit(:name => "Q&A <2027>")
+    assert_difference("@point.votes.count", 2) do
+      ["Sprint 12", retros(:one).name].each do |name|
+        post "/api/retros/#{retros(:one).id}/#{ERB::Util.url_encode(name)}/#{vote}"
+        assert_response :created
+      end
+    end
+  end
+
   def test_vote_for_a_missing_point
     assert_no_difference("Vote.count") { post "#{@base}/#{@section.id}/points/0/votes.json" }
     assert_response :unprocessable_entity
@@ -127,10 +145,12 @@ class StickiesTest < ActionDispatch::IntegrationTest
     ActionController::Base.allow_forgery_protection = false
   end
 
-  def test_deleted_stickies_can_be_listed_and_restored
+  # The old page for deleted stickies, which anyone could open, is gone.
+  def test_there_is_no_admin_page
     @point.destroy
-    get "/admin/show_deleted/Sprint%2012/#{retros(:one).id}/devilthegr8"
-    assert_response :success
-    assert_select "td", "Pairing helped"
+    ["show_deleted/Sprint%2012/#{retros(:one).id}/devilthegr8", "restore_deleted/#{@point.id}"].each do |page|
+      assert_raises(ActionController::RoutingError) { get "/admin/#{page}" }
+    end
+    assert_not Point.exists?(@point.id)
   end
 end

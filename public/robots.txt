@@ -1,7 +1,6 @@
 # See https://www.robotstxt.org/robotstxt.html
 # Boards stay crawlable so search engines can read their noindex tag.
 User-agent: *
-Disallow: /admin/
 Disallow: /api/
 Disallow: /retros/export/
 Disallow: /user/

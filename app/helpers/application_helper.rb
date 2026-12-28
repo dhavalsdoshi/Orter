@@ -15,7 +15,7 @@ module ApplicationHelper
     content_for?(:description) ? content_for(:description) : DEFAULT_DESCRIPTION
   end
 
-  # Pages that set :robots (boards, My Boardz, admin) stay out of search results
+  # Pages that set :robots (boards, My Boardz) stay out of search results
   # and get no canonical link.
   def indexable_page?
     !content_for?(:robots)

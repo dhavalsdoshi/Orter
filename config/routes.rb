@@ -12,12 +12,7 @@ Rails.application.routes.draw do
 
   get 'retros/export/:id/:name.:format'=> 'retros#export', :as => 'export'
 
-  get 'admin/show_deleted/:retro_name/:retro_id/devilthegr8' =>'admin#deleted_points'
-  get 'admin/restore_deleted/:point_id' => 'admin#restore_deleted'
-
-  resources :points do
-    resources :votes
-  end
+  resources :points
 
   # API Routes
   post 'api/retros(.:format)' => 'retros#create'

@@ -1,19 +1,18 @@
 class VotesController < ApplicationController
 
   def create
-    vote = Vote.new(
-        point_id: params[:point_id]
-    )
+    # Sticky ids are easy to guess, so a vote needs the board's name as well, as adding a sticky does.
+    board = Retro.at(params[:retro_id], params[:retro_name])
+    point = board && board.points.find_by(:id => params[:point_id])
+    vote = Vote.new(:point => point)
     respond_to do |format|
-      if vote.save
-        vote.point.section.retro.clear_points_cache
+      if point && vote.save
+        board.clear_points_cache
         format.json  { render :json => vote.to_json, :status => :created }
       else
-        format.json  { render :json => vote.errors.to_json, :status => :unprocessable_entity }
+        format.json  { render :json => {:error => "This sticky isn't on this board"}.to_json, :status => :unprocessable_entity }
       end
     end
   end
-
-
 
 end

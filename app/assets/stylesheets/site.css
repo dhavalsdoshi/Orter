@@ -612,9 +612,6 @@ body.board .logoMark { height: 25px; }
 .devList .devRole { display: block; margin-top: 4px; color: var(--ink-soft); font-size: 16px; }
 .devList .devLink { display: inline-block; margin-top: 6px; padding: 4px 0; font-size: 16px; font-weight: 650; overflow-wrap: anywhere; }
 
-.adminTable { width: 100%; border-collapse: collapse; margin-top: 16px; }
-.adminTable th, .adminTable td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
-
 /* Narrower screens */
 
 @media (max-width: 1080px) {
