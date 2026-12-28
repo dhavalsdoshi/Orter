@@ -32,6 +32,24 @@ class StickiesTest < ActionDispatch::IntegrationTest
     assert_response :unprocessable_entity
   end
 
+  # Ids can be guessed, so adding takes the board's name too, current or former.
+  def test_add_needs_the_boards_name
+    params = { :point => { :message => "x" } }
+    assert_no_difference("Point.count") do
+      post "/api/retros/#{retros(:one).id}/Guess/sections/#{@section.id}/points.json", :params => params
+      assert_response :unprocessable_entity
+      post "/points.json", :params => params.merge(:retro_id => retros(:one).id, :section_id => @section.id)
+      assert_response :unprocessable_entity
+      post "/api/retros/0/Sprint%2012/sections/#{@section.id}/points.json", :params => params
+      assert_response :unprocessable_entity
+    end
+    retros(:one).edit(:name => "Q&A <2027>")
+    assert_difference("@section.points.count", 2) do
+      post "#{@base}/#{@section.id}/points.json", :params => params
+      post "/api/retros/#{retros(:one).id}/#{ERB::Util.url_encode(retros(:one).name)}/sections/#{@section.id}/points.json", :params => params
+    end
+  end
+
   def test_edit
     put "#{@base}/1/points/#{@point.id}", :params => { :point => { :message => "Edited", :oldmessage => "Pairing helped" } }
     assert_response :success
@@ -71,6 +89,16 @@ class StickiesTest < ActionDispatch::IntegrationTest
         :params => { :point => { :section_id => sections(:to_improve).id, :oldmessage => "Pairing helped" } }
     assert_response :success
     assert_equal sections(:to_improve), @point.reload.section
+  end
+
+  def test_a_sticky_cannot_move_to_another_board
+    ["#{@base}/1/points/#{@point.id}", "/points/#{@point.id}"].each do |address|
+      [sections(:elsewhere).id, 0, ""].each do |section_id|
+        put address, :params => { :point => { :section_id => section_id, :message => "x", :oldmessage => "Pairing helped" } }
+        assert_response :unprocessable_entity
+      end
+    end
+    assert_equal [@section, "Pairing helped"], [@point.reload.section, @point.message]
   end
 
   def test_delete

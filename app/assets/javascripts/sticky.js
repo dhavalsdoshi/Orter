@@ -117,6 +117,8 @@ Sticky.prototype.moveTo = function (section) {
     sticky.edit_section(section.id, sticky.text);
     sticky.element.remove();
     Sticky.createFrom(sticky.text, sticky.votes, sticky.id).attachTo(section.id, 'land');
+  }, function () {
+    sticky.element.removeClass('isMoving'); // the server turned the move down
   });
 };
 

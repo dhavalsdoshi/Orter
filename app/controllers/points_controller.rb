@@ -7,7 +7,7 @@ class PointsController < ApplicationController
   end
 
   def create
-    if validate_retro_id
+    if section_on_this_board?
       if point_params[:message] = CGI.escapeHTML(point_params[:message])
         point = Point.new(point_params)
         point.section_id = params[:section_id]
@@ -23,7 +23,7 @@ class PointsController < ApplicationController
       end
     else
       respond_to do |format|
-        format.json { render :json => {:error => "section_id and retro_id are not releated"}.to_json , :status => :unprocessable_entity }
+        format.json { render :json => {:error => "This section isn't on this board"}.to_json , :status => :unprocessable_entity }
       end
     end
   end
@@ -31,6 +31,7 @@ class PointsController < ApplicationController
   def update
     point = point_still_saying(params[:point][:oldmessage])
     return head :unprocessable_entity if point.nil?
+    return head :unprocessable_entity unless stays_on_its_board?(point)
     params[:point].delete(:oldmessage)
     #point_params = params[:point]
     #point_params[:message] = CGI.escapeHTML(point_params[:message])
@@ -83,11 +84,18 @@ class PointsController < ApplicationController
     params.require(:point).permit(:section_id, :message)
   end
 
-  def validate_retro_id
-    if Section.find(params[:section_id]).retro_id == params[:retro_id].to_i
-      return true
-    end
-    false
+  # Ids run in order and are easy to guess, so a new sticky needs the board's name as well as its id,
+  # as opening the board does.
+  def section_on_this_board?
+    board = Retro.at(params[:retro_id], params[:retro_name])
+    board.present? && board.sections.exists?(:id => params[:section_id])
+  end
+
+  # A sticky moves between the sections of one board, never to another board.
+  def stays_on_its_board?(point)
+    return true unless point_params.key?(:section_id)
+
+    Section.exists?(:id => point_params[:section_id], :retro_id => point.section.retro_id)
   end
 
   #def destroy
