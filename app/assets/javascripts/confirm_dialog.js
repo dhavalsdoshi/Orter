@@ -60,7 +60,7 @@ var $C = (function () {
     var text = document.createElement('div');
     text.className = 'confirmNoteText';
     // Merged stickies keep their parts on separate lines.
-    text.textContent = String(note.text || '').replace(/\n-{3,}\n/g, '\n');
+    text.textContent = String(note.text || '').replace(/(^|\n)-{3,}(?=\n|$)/g, '\n').replace(/\n{2,}/g, '\n').trim();
     el.appendChild(text);
     if (note.votes > 0) {
       var votes = document.createElement('div');

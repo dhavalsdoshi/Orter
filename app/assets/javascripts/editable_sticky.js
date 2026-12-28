@@ -42,12 +42,14 @@ EditableSticky.prototype.edit_message = function (value) {
   var thisSticky = this;
   var oldmessage = this.sticky.text;
   // Closing the window blurs the text box a second time; there is nothing to save if the text is unchanged.
-  if (value === oldmessage || value === this.sticky.decodedText()) { return; }
+  if (value === this.sticky.decodedText()) { return; }
   this.sticky.update(value);
   this.dialog.find('.stickyUpdated').text('Updating...').addClass('show');
   this.sticky.edit({ 'message': value, 'oldmessage': oldmessage }, function () {
     thisSticky.dialog.find('.stickyUpdated').text('Updated');
     setTimeout(function () { thisSticky.dialog.find('.stickyUpdated').removeClass('show'); }, 2000);
+  }, function () {
+    thisSticky.dialog.find('.stickyUpdated').text('Not saved. Someone may have just changed this sticky.');
   });
 };
 

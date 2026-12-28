@@ -29,8 +29,7 @@ class PointsController < ApplicationController
   end
 
   def update
-    #point = Point.find(params[:id])
-    point = Point.find_by_id_and_message(params[:id], params[:point][:oldmessage])
+    point = point_still_saying(params[:point][:oldmessage])
     return head :unprocessable_entity if point.nil?
     params[:point].delete(:oldmessage)
     #point_params = params[:point]
@@ -44,7 +43,7 @@ class PointsController < ApplicationController
   end
 
   def destroy
-    point = Point.find_by_id_and_message(params[:id], params[:message])
+    point = point_still_saying(params[:message])
     return head :unprocessable_entity if point.nil?
     point.destroy
     delete_cache_for(point)
@@ -55,6 +54,17 @@ class PointsController < ApplicationController
 
 
   private
+
+  # The sticky, if it still says what the person saw, so that nobody overwrites a change they haven't seen.
+  # Blank space at the ends and the kind of line break don't count: browsers change both.
+  def point_still_saying(seen)
+    point = Point.find_by(:id => params[:id])
+    point if point && tidy(point.message) == tidy(seen)
+  end
+
+  def tidy(text)
+    text.to_s.gsub(/\r\n?/, "\n").gsub(/\A[[:space:]\u{FEFF}]+|[[:space:]\u{FEFF}]+\z/, "")
+  end
 
   def delete_cache_for(point)
     point.section.retro.clear_points_cache

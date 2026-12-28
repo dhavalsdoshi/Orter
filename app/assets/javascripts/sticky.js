@@ -1,6 +1,7 @@
 var Sticky = function (dom) {
   this.element = dom;
-  this.text = String(dom.attr('data-content') || '').trim();
+  // Exactly as stored, line breaks at the ends included: the server compares it before saving a change.
+  this.text = String(dom.attr('data-content') || '');
   this.votes = parseInt(String(dom.find('.voteCount .count').html() || '').trim(), 10);
   this.id = parseInt(dom.attr('data-id'), 10);
   this.retroId = $('meta[name="retroId"]').attr('content');
@@ -8,34 +9,34 @@ var Sticky = function (dom) {
 };
 
 Sticky.createFrom = function (text, votes, id) {
-  var encodedText = $.isHtmlEncoded(text) ? text : $.htmlEncode(text);
   var stickyTemplateHtml = $('#stickyTemplate').html();
   var addedPoint = $(stickyTemplateHtml.trim());
   addedPoint.hide()
-    .attr('title', text)
     .attr('data-content', text)
     .attr('id', 'point' + id)
-    .attr('data-id', id)
-    .find('.stickyText').html(encodedText);
+    .attr('data-id', id);
   addedPoint.find('.voteCount .count').html(votes);
   return new Sticky(addedPoint);
 };
 
+// The text as people typed it, for the edit box and the confirmation windows.
 Sticky.prototype.decodedText = function () {
-  return $.isHtmlEncoded(this.text) ? $.htmlDecode(this.text) : this.text;
+  return $.htmlDecode(this.text).replace(/\r\n?/g, '\n').trim();
 };
 
-Sticky.prototype.encodedText = function () {
-  return $.isHtmlEncoded(this.text) ? this.text : $.htmlEncode(this.text);
+// Merged stickies keep each part, separated by a line of dashes. Blank parts are left out.
+Sticky.prototype.parts = function () {
+  var text = this.decodedText();
+  var parts = text.split(/(?:^|\n)-{3,}(?=\n|$)/).map(function (part) { return part.trim(); }).filter(Boolean);
+  return parts.length ? parts : [text];
 };
 
-// Merged stickies keep each part, separated by a line of dashes.
 Sticky.prototype.displayText = function () {
-  return this.encodedText().replace(/\n-{3,}\n/g, '<hr/>');
+  return this.parts().map($.htmlEncode).join('<hr/>');
 };
 
 Sticky.prototype.titleText = function () {
-  return this.text.replace(/\n-{3,}\n/g, ' | ');
+  return this.parts().join(' | ');
 };
 
 Sticky.prototype.sectionId = function () {
@@ -98,7 +99,7 @@ Sticky.prototype.merge = function (otherSticky) {
 Sticky.prototype.mergeConfirmed = function (otherSticky) {
   var sticky = this;
   var originalText = this.text;
-  this.text += "\n---------------\n" + otherSticky.text;
+  this.text = [originalText.trim(), otherSticky.text.trim()].filter(Boolean).join("\n---------------\n");
   sticky.updateDom();
   $U.animate(sticky.element, 'merge');
   this.edit({ 'message': this.text, 'oldmessage': originalText }, function () {
@@ -158,7 +159,7 @@ Sticky.prototype.remove = function () {
 };
 
 Sticky.prototype.update = function (text, votes) {
-  this.text = String(text).trim();
+  this.text = String(text == null ? '' : text);
   if (votes) {
     this.votes = votes;
   }
@@ -169,7 +170,7 @@ Sticky.prototype.edit_section = function (section_id, text) {
   this.edit({ 'section_id': section_id, 'oldmessage': text }, function () {});
 };
 
-Sticky.prototype.edit = function (value_hash, success) {
+Sticky.prototype.edit = function (value_hash, success, error) {
   $.ajax({
     url: "/api/retros/" + encodeURIComponent(this.retroId) + "/" + encodeURIComponent(this.retroName) + "/sections/" + "62637514" + "/points/" + encodeURIComponent(this.id),
     type: 'PUT',
@@ -178,7 +179,8 @@ Sticky.prototype.edit = function (value_hash, success) {
     },
     success: function (result) {
       success(result);
-    }
+    },
+    error: error
   });
 };
 

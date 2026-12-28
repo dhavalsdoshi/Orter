@@ -1,21 +1,18 @@
 // Helpers for sticky text, and the board's filter and sort controls.
 
+// Stickies are stored in two forms: a new one has its special characters encoded, an edited one doesn't.
+// So text is always decoded once and encoded again before it goes into the page. Never decide from the
+// text itself that it is already encoded: "&amp; <img ...>" looks encoded and would run as HTML.
 jQuery.extend({
-  isHtmlEncoded: function (str) {
-    if (str == null) { return false; }
-    return /&amp;|&lt;|&gt;|&#39;/.test(str);
-  },
-
   htmlDecode: function (str) {
-    if ($.isHtmlEncoded(str))
-      return str.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&#39;/g, '\'');
-    return str;
+    // &amp; comes last, or "&amp;lt;" would be decoded twice.
+    return String(str == null ? '' : str).replace(/&lt;/g, '<').replace(/&gt;/g, '>')
+      .replace(/&quot;/g, '"').replace(/&#39;/g, '\'').replace(/&amp;/g, '&');
   },
 
   htmlEncode: function (str) {
-    if (!$.isHtmlEncoded(str))
-      return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/'/g, '&#39;');
-    return str;
+    return String(str == null ? '' : str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   }
 });
 

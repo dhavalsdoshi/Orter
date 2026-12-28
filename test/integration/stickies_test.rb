@@ -44,6 +44,28 @@ class StickiesTest < ActionDispatch::IntegrationTest
     assert_equal "Pairing helped", @point.reload.message
   end
 
+  # A merge can leave a line break at either end of the text, and pages open in a browser send it trimmed.
+  def test_edit_and_delete_when_only_the_blank_space_differs
+    @point.update!(:message => "\r\n---------------\r\nPairing\n ")
+    put "#{@base}/1/points/#{@point.id}",
+        :params => { :point => { :message => "\nEdited\n", :oldmessage => "---------------\nPairing" } }
+    assert_response :success
+    assert_equal "\nEdited\n", @point.reload.message
+    delete "#{@base}/1/points/#{@point.id}.json", :params => { :message => "Edited" }
+    assert_response :success
+    assert_not Point.exists?(@point.id)
+  end
+
+  def test_a_change_needs_the_text_the_person_saw
+    put "#{@base}/1/points/#{@point.id}", :params => { :point => { :message => "Edited" } }
+    assert_response :unprocessable_entity
+    delete "#{@base}/1/points/#{@point.id}.json"
+    assert_response :unprocessable_entity
+    put "#{@base}/1/points/0", :params => { :point => { :message => "Edited", :oldmessage => "" } }
+    assert_response :unprocessable_entity
+    assert_equal "Pairing helped", @point.reload.message
+  end
+
   def test_move_to_another_section
     put "#{@base}/1/points/#{@point.id}",
         :params => { :point => { :section_id => sections(:to_improve).id, :oldmessage => "Pairing helped" } }
