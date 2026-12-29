@@ -99,15 +99,22 @@ Sticky.prototype.merge = function (otherSticky) {
 Sticky.prototype.mergeConfirmed = function (otherSticky) {
   var sticky = this;
   var originalText = this.text;
+  var originalVotes = this.votes;
   this.text = [originalText.trim(), otherSticky.text.trim()].filter(Boolean).join("\n---------------\n");
+  this.votes = (originalVotes || 0) + (otherSticky.votes || 0);
   sticky.updateDom();
   $U.animate(sticky.element, 'merge');
-  this.edit({ 'message': this.text, 'oldmessage': originalText }, function () {
-    otherSticky.remove();
+  // The server joins them in one step: the text, all the votes, and removing the other sticky.
+  this.edit({
+    'message': this.text, 'oldmessage': originalText,
+    'merged_id': otherSticky.id, 'merged_message': otherSticky.text
+  }, function () {
+    otherSticky.removeFromDom();
+  }, function () {
+    sticky.text = originalText; // the server turned the merge down
+    sticky.votes = originalVotes;
+    sticky.updateDom();
   });
-  if (otherSticky.votes > 0) {
-    this.edit_vote(this.votes + otherSticky.votes, function () {});
-  }
 };
 
 Sticky.prototype.moveTo = function (section) {

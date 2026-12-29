@@ -32,6 +32,7 @@ class PointsController < ApplicationController
     point = point_still_saying(params[:point][:oldmessage])
     return head :unprocessable_entity if point.nil?
     return head :unprocessable_entity unless stays_on_its_board?(point)
+    return merge_into(point) if params[:point].key?(:merged_id)
     params[:point].delete(:oldmessage)
     #point_params = params[:point]
     #point_params[:message] = CGI.escapeHTML(point_params[:message])
@@ -58,13 +59,24 @@ class PointsController < ApplicationController
 
   # The sticky, if it still says what the person saw, so that nobody overwrites a change they haven't seen.
   # Blank space at the ends and the kind of line break don't count: browsers change both.
-  def point_still_saying(seen)
-    point = Point.find_by(:id => params[:id])
+  def point_still_saying(seen, id = params[:id])
+    point = Point.find_by(:id => id)
     point if point && tidy(point.message) == tidy(seen)
   end
 
   def tidy(text)
     text.to_s.gsub(/\r\n?/, "\n").gsub(/\A[[:space:]\u{FEFF}]+|[[:space:]\u{FEFF}]+\z/, "")
+  end
+
+  def merge_into(point)
+    other = point_still_saying(params[:point][:merged_message], params[:point][:merged_id])
+    unless other && other != point && other.section.retro_id == point.section.retro_id
+      return head :unprocessable_entity
+    end
+
+    point.merge!(other, params[:point][:message].to_s)
+    delete_cache_for(point)
+    head :ok
   end
 
   def delete_cache_for(point)

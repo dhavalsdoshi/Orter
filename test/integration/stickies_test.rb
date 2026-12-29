@@ -113,6 +113,30 @@ class StickiesTest < ActionDispatch::IntegrationTest
     assert_response :created
   end
 
+  def test_merging_keeps_every_vote
+    other = points(:deploys)
+    3.times { other.votes.create! }
+    merge other, :merged_message => "Deploys & rollbacks"
+    assert_response :success
+    assert_equal ["Both", 4], [@point.reload.message, @point.votes_count]
+    assert_not Point.exists?(other.id)
+    get "/retros/Sprint%2012/#{retros(:one).id}/points.json"
+    assert_equal [["Both", 4]], response.parsed_body.map { |p| [p["message"], p["votes_count"]] }
+  end
+
+  def test_a_refused_merge_changes_nothing
+    stranger = Point.create!(:section => sections(:elsewhere), :message => "Elsewhere")
+    assert_no_difference(["Point.count", "@point.votes.count"]) do
+      merge points(:deploys), :merged_message => "Changed by someone else"
+      assert_response :unprocessable_entity
+      merge stranger, :merged_message => "Elsewhere"
+      assert_response :unprocessable_entity
+      merge @point, :merged_message => "Pairing helped"
+      assert_response :unprocessable_entity
+    end
+    assert_equal "Pairing helped", @point.reload.message
+  end
+
   def test_vote_needs_the_stickys_own_board
     vote = "sections/#{@section.id}/points/#{@point.id}/votes.json"
     assert_no_difference("Vote.count") do
@@ -152,5 +176,13 @@ class StickiesTest < ActionDispatch::IntegrationTest
       assert_raises(ActionController::RoutingError) { get "/admin/#{page}" }
     end
     assert_not Point.exists?(@point.id)
+  end
+
+  private
+
+  def merge(other, merged_message:)
+    put "#{@base}/1/points/#{@point.id}", :params => { :point => {
+      :message => "Both", :oldmessage => "Pairing helped", :merged_id => other.id, :merged_message => merged_message
+    } }
   end
 end
