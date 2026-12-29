@@ -7,6 +7,8 @@ class RetrosController < ApplicationController
   end
 
   def create
+    return refuse_sections if params[:numberOfSections].to_i > Retro::MAX_SECTIONS
+
     @retro = Retro.new({:name => CGI.escapeHTML(params[:name]), :description => CGI.escapeHTML(params[:description]), :terms_version_accepted => "v1" })
 
     params[:numberOfSections].to_i.times do |section_number|
@@ -88,6 +90,16 @@ class RetrosController < ApplicationController
 
   def board_address(retro)
     retro_for_url(:id => retro.id, :name => retro.name)
+  end
+
+  def refuse_sections
+    if request.media_type == "application/json"
+      return render :json => { :error => Retro::TOO_MANY_SECTIONS }, :status => :unprocessable_entity
+    end
+
+    @user = current_user
+    flash.now[:error] = Retro::TOO_MANY_SECTIONS
+    render :new, :status => :unprocessable_entity
   end
 
   # Shows the board with the reason. A redirect would lose it: a request that arrives after logging out

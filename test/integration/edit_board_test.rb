@@ -102,7 +102,7 @@ class EditBoardTest < ActionDispatch::IntegrationTest
     sign_in_as users(:asha)
     { { :name => "v1.2" } => /dot/, { :name => " " } => /needs a name/, { :name => "x" * 300 } => /too long/,
       { :name => "New", :sections => { sections(:went_well).id => "" } } => /Every section needs a name/,
-      { :name => "New", :added => ["a"] * 19 } => /up to 20 sections/ }.each do |change, message|
+      { :name => "New", :added => ["a"] * 11 } => /up to 12 sections/ }.each do |change, message|
       edit(**change)
       assert_untouched
       follow_redirect!

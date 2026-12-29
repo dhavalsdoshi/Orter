@@ -1,5 +1,6 @@
 class Retro < ActiveRecord::Base
-  MAX_SECTIONS = 20
+  MAX_SECTIONS = 12
+  TOO_MANY_SECTIONS = "A board can have up to #{MAX_SECTIONS} sections."
   MAX_NAME_LENGTH = 255
 
   # Raised with a message for the person editing the board.
@@ -36,7 +37,7 @@ class Retro < ActiveRecord::Base
   def edit(name:, section_names: {}, new_sections: [])
     added = new_sections.map { |title| tidy(title) }.reject(&:empty?)
     if added.any? && sections.size + added.size > MAX_SECTIONS
-      raise EditError, "A board can have up to #{MAX_SECTIONS} sections."
+      raise EditError, TOO_MANY_SECTIONS
     end
 
     transaction do

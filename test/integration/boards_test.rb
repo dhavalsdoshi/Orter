@@ -29,6 +29,24 @@ class BoardsTest < ActionDispatch::IntegrationTest
     assert_select "h4.error", /Error creating board/
   end
 
+  def test_a_new_board_has_up_to_12_sections
+    board = lambda do |count|
+      BOARD.merge(:numberOfSections => count.to_s).merge((0...count).to_h { |i| [:"sectionname#{i}", "S#{i}"] })
+    end
+    assert_no_difference(["Retro.count", "Section.count"]) do
+      post "/api/retros.json", :params => board.call(13), :as => :json
+      assert_response :unprocessable_entity
+      assert_equal "A board can have up to 12 sections.", response.parsed_body["error"]
+      post "/retros", :params => board.call(13)
+      assert_response :unprocessable_entity
+      assert_select "h4.error", /up to 12 sections/
+    end
+    assert_difference("Section.count", 24) do
+      post "/api/retros.json", :params => board.call(12), :as => :json
+      post "/retros", :params => board.call(12)
+    end
+  end
+
   def test_create_through_the_json_api
     assert_difference("Retro.count", 1) { post "/api/retros.json", :params => BOARD, :as => :json }
     assert_response :success
