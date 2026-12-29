@@ -1,4 +1,10 @@
 Rails.application.routes.draw do
+  # One address for the site. A login has to start where it finishes, on ideaboardz.com, or it is refused.
+  # Pages already open on www keep working: their background requests are not redirected.
+  constraints(lambda { |request| request.host == 'www.ideaboardz.com' && !request.xhr? }) do
+    get '(*path)' => redirect(:host => 'ideaboardz.com'), :format => false
+  end
+
   get '/' => 'retros#new'
   get 'retros/:retro_name/:retro_id/points.:format'=>'points#index_for_retro'
 
@@ -31,6 +37,7 @@ Rails.application.routes.draw do
   # gets their fingerprinted file names. A static file in public/ cannot.
   get '/developers' => 'site#developers', :defaults => {:format => 'html'}
   get "/auth/:provider/callback" => 'session#create'
+  get "/auth/failure" => 'session#failure'
   get "/signin" => redirect('/')
   get "/signout" => 'session#destroy', :as => 'signout'
   get 'user/retros' => 'users#retros'

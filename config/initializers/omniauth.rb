@@ -6,5 +6,5 @@ OmniAuth.config.full_host = omni_auth['host']
 OmniAuth.config.before_request_phase { |env| GuestBoards.login_started(env) }
 
 Rails.application.config.middleware.use OmniAuth::Builder do
-  provider :google_oauth2, omni_auth['id'], omni_auth['secret'], :scope => 'email, profile', :provider_ignores_state => true, :skip_jwt => true
+  provider :google_oauth2, omni_auth['id'], omni_auth['secret'], :scope => 'email, profile', :skip_jwt => true
 end

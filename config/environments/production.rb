@@ -41,6 +41,11 @@ Rails.application.configure do
 
   # Use the lowest log level to ensure availability of diagnostic information
   # when problems arise.
+  # Send every request to HTTPS, keep cookies to HTTPS, and have browsers remember it for 30 days.
+  # Only for this address: other subdomains may not have HTTPS.
+  config.force_ssl = true
+  config.ssl_options = { :hsts => { :expires => 30.days, :subdomains => false } }
+
   config.log_level = :error
 
   # Prepend all log lines with the following tags.

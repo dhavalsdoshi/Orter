@@ -65,12 +65,11 @@ class RetrosController < ApplicationController
   end
 
   def remove_from_my_board
-    @retrospective = Retro.where(id: params[:id]).includes(:users).take
-    remaining_users = @retrospective.users - [User.find(current_user.id)]
-    @retrospective.users = remaining_users
-    respond_to do |format|
-      format.json{render json: @retrospective.users.to_json , status: :ok}
-    end
+    return head :unauthorized unless current_user
+
+    # Never answer with the board's users: their records hold email addresses.
+    current_user.retros.delete(current_user.retros.where(:id => params[:id]))
+    head :no_content
   end
 
   def export
