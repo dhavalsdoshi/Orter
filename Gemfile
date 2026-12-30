@@ -5,6 +5,7 @@ ruby file: '.ruby-version'
 gem 'rails', '~> 8.1.4'
 gem 'puma'
 gem 'mysql2'
+gem 'redis', '~> 5.0'
 
 gem 'prawn'
 gem 'prawn-table'

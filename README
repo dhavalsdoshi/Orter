@@ -67,3 +67,9 @@ Run bin/rails assets:precompile and restart Puma after each deploy.
 
 Optional features are off until switched on in the environment. Restart the app after a change.
   RESTORE_STICKIES=true   a board's owner can see and restore its deleted stickies
+  SHOW_COLLABORATORS=true a board shows how many people have it open, over a WebSocket. People who are logged in
+                          also see the names of the others who are. In production this needs:
+    REDIS_URL             redis://:PASSWORD@127.0.0.1:6379/1, which the Puma workers share the count through
+    nginx                 a location for /cable that passes on the Upgrade and Connection headers
+    LIVE_CONNECTIONS_PER_WORKER   125 unless set. With four Puma workers, 500 in all. Past it, a board works without the count.
+    bin/rails collaborators:peaks shows the most live connections on each day.

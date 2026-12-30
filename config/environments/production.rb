@@ -44,6 +44,9 @@ Rails.application.configure do
   # Send every request to HTTPS, keep cookies to HTTPS, and have browsers remember it for 30 days.
   # Only for this address: other subdomains may not have HTTPS.
   config.force_ssl = true
+
+  # Only pages on the site itself may open a live connection.
+  config.action_cable.allowed_request_origins = ["https://ideaboardz.com"]
   config.ssl_options = { :hsts => { :expires => 30.days, :subdomains => false } }
 
   config.log_level = :error

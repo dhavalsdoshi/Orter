@@ -35,6 +35,10 @@ module ApplicationHelper
     Rails.configuration.x.restore_stickies
   end
 
+  def show_collaborators?
+    Rails.configuration.x.show_collaborators
+  end
+
   # What owning a board lets someone do, for the prompts to log in.
   def owner_can(board)
     restore_stickies? ? "rename #{board}, add sections and restore deleted stickies" : "rename #{board} and add sections"

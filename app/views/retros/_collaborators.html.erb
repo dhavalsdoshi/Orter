@@ -1,0 +1,17 @@
+<%# Who has the board open, filled in by collaborators.js. Someone logged in can open the list of names; a guest sees the count. %>
+<% summary = capture do %>
+  <span class="faces" aria-hidden="true">
+    <% 5.times do %>
+      <span class="face" hidden><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4.6"></circle><path d="M3.5 22a8.5 8.5 0 0 1 17 0z"></path></svg></span>
+    <% end %>
+  </span>
+  <span class="collaboratorCount"></span>
+<% end %>
+<% if @user %>
+  <details class="collaborators navMenu" hidden>
+    <summary><%= summary %></summary>
+    <ul class="navPanel collaboratorNames"></ul>
+  </details>
+<% else %>
+  <span class="collaborators" hidden><%= summary %></span>
+<% end %>

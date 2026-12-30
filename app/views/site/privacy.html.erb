@@ -14,11 +14,14 @@
   </ul>
 
   <h2>How we use it</h2>
-  <p>We use this information only to run IdeaBoardz: to show your boards, to log you in, to know which boards are yours, and to keep the site working and safe. We use your name and email address from Google only to recognise you when you log in. We don't send you emails, show ads or sell your information.</p>
+  <p>We use this information only to run IdeaBoardz: to show your boards, to log you in, to know which boards are yours, and to keep the site working and safe. We use your name and email address from Google only to recognise you when you log in<%= ", and your name to show who else is on a board" if show_collaborators? %>. We don't send you emails, show ads or sell your information.</p>
 
   <h2>Who can see your boards</h2>
   <p>Boards don't have passwords. <b>Anyone who has a board's link can read it, add to it, change it, delete stickies and export it.</b> Don't put passwords, personal details or anything confidential on a board. We ask search engines not to list the boards people create.</p>
   <p>Your email address is not shown to other people who use a board.</p>
+  <% if show_collaborators? %>
+    <p>While you have a board open, others on it can see how many people are there. If you are logged in, other people who are logged in also see your name. People who aren't logged in see only the number. We don't keep a record of who was there.</p>
+  <% end %>
 
   <h2>Cookies and browser storage</h2>
   <p>We use these ourselves:</p>

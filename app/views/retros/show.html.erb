@@ -16,6 +16,7 @@
     <% if board_description.present? %>
       <p class="boardDescription"><%= board_description %></p>
     <% end %>
+    <%= render "collaborators" if show_collaborators? %>
     <% if @can_edit %>
       <div class="ownerTools">
         <button type="button" class="editBoardButton" aria-haspopup="dialog">
@@ -114,4 +115,5 @@
 
 <% content_for :scripts do %>
   <%= javascript_include_tag "board" %>
+  <%= javascript_include_tag "collaborators" if show_collaborators? %>
 <% end %>

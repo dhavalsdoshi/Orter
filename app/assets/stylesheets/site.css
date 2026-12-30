@@ -282,6 +282,24 @@ body.board .logoMark { height: 25px; }
 .ideaBoardTitle { font-size: 23px; line-height: 1.2; font-weight: 750; letter-spacing: -0.02em; overflow-wrap: anywhere; }
 .boardDescription { margin: 0; color: var(--muted); font-size: 16px; overflow-wrap: anywhere; }
 
+/* How many people have the board open: a coloured face each, up to five. Someone logged in can open the list of names. */
+.collaborators { display: inline-flex; align-items: center; align-self: center; gap: 8px; font-size: 15px; font-weight: 600; white-space: nowrap; }
+.faces { display: inline-flex; }
+.face { display: grid; place-items: center; width: 26px; height: 26px; border: 2px solid var(--face-ring, var(--paper)); border-radius: 50%; background: var(--sky); color: var(--note-ink, var(--ink)); }
+.face + .face { margin-left: -7px; }
+.face:nth-child(2) { background: var(--coral); }
+.face:nth-child(3) { background: var(--sun); }
+.face:nth-child(4) { background: var(--leaf); }
+.face:nth-child(5) { background: var(--lilac); }
+.face[data-letter] { font-size: 13px; font-weight: 700; line-height: 1; }
+.face[data-letter]::before { content: attr(data-letter); }
+.face[data-letter] svg { display: none; }
+.collaborators.navMenu { position: relative; }
+.collaborators.navMenu > summary { min-height: 40px; padding: 0 10px; margin-left: -10px; }
+.collaborators .navPanel { left: -10px; right: auto; font-weight: 500; white-space: normal; }
+.collaborators .navPanel li { padding: 8px 12px; overflow-wrap: anywhere; }
+.collaborators[hidden], .face[hidden] { display: none; }
+
 .filter { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; padding-top: 18px; }
 .searchBox {
   flex: 1 1 200px; max-width: 300px; display: flex; align-items: center; gap: 8px;

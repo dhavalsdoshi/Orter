@@ -276,6 +276,10 @@ GEM
       rbs (>= 4.0.0)
       tsort
     recaptcha (5.21.2)
+    redis (5.4.1)
+      redis-client (>= 0.22.0)
+    redis-client (0.32.0)
+      connection_pool
     reline (0.8.0)
       io-console (~> 0.9)
     rubyzip (3.9.0)
@@ -337,6 +341,7 @@ DEPENDENCIES
   rack-timeout
   rails (~> 8.1.4)
   recaptcha
+  redis (~> 5.0)
   sprockets-rails
   terser
   tzinfo-data
@@ -440,6 +445,8 @@ CHECKSUMS
   rbs (4.3.0) sha256=b8d2b93b10b13599251ffc47545773b10856ca42be83b1339c743e28ed4c9ee0
   rdoc (8.2.0) sha256=c5dd59a5bec8d5eb2fda9e1de9fa9613576039ee42eaf73d209e2fb6cc67d70c
   recaptcha (5.21.2) sha256=8f7bb6cc9f04c523fff3f38126b7c5f1314c35fcb3691fc8e70d2b464533c12a
+  redis (5.4.1) sha256=b5e675b57ad22b15c9bcc765d5ac26f60b675408af916d31527af9bd5a81faae
+  redis-client (0.32.0) sha256=f4f25913b4b14cd71bf30107fb368c42d7a45835a279c3f1c08b20927fb2ac4d
   reline (0.8.0) sha256=20788797551cb692dfb7a6b7e2b7e4de8560f31ba96c13582b359c5851f59837
   rubyzip (3.9.0) sha256=e5087dd0f4604ae37a55b09b6f9fdc88b276e7c8fe057137591693da5639bf90
   securerandom (0.4.1) sha256=cc5193d414a4341b6e225f0cb4446aceca8e50d5e1888743fac16987638ea0b1

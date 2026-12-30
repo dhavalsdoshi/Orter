@@ -9,6 +9,7 @@ require 'active_record/railtie'
 require 'action_controller/railtie'
 require 'action_mailer/railtie'
 require 'action_view/railtie'
+require 'action_cable/engine'
 require 'rails/test_unit/railtie'
 
 # Require the gems listed in Gemfile, including any gems
@@ -26,6 +27,10 @@ module Gorter
     # Features that are off until switched on in the server's environment.
     # RESTORE_STICKIES=true lets a board's owner see and restore its deleted stickies.
     config.x.restore_stickies = ENV["RESTORE_STICKIES"] == "true"
+    # SHOW_COLLABORATORS=true shows who has a board open, over a WebSocket at /cable.
+    config.x.show_collaborators = ENV["SHOW_COLLABORATORS"] == "true"
+    config.x.live_connections_per_worker = ENV.fetch("LIVE_CONNECTIONS_PER_WORKER", 125).to_i
+    config.action_cable.mount_path = nil unless config.x.show_collaborators
 
     # Settings in config/environments/* take precedence over those specified here.
     # Application configuration should go into files in config/initializers
