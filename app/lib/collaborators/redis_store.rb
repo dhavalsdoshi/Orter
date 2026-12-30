@@ -23,6 +23,18 @@ class Collaborators
       @redis.zrange(PREFIX + list, 0, -1)
     end
 
+    def size(list)
+      @redis.zremrangebyscore(PREFIX + list, "-inf", now - KEPT_FOR)
+      @redis.zcard(PREFIX + list)
+    end
+
+    def next_turn(list)
+      @redis.pipelined do |redis|
+        redis.incr("#{PREFIX}#{list}:turn")
+        redis.expire("#{PREFIX}#{list}:turn", KEPT_FOR)
+      end.first
+    end
+
     def last_told(list)
       @redis.get("#{PREFIX}#{list}:told")
     end

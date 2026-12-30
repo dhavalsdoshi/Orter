@@ -13,7 +13,6 @@ class CollaboratorsChannel < ActionCable::Channel::Base
     @tab = "#{connection.person}:#{SecureRandom.hex(8)}"
     tell_everyone_if_changed { @collaborators.join(@tab) }
     stream_from connection.user ? stream_with_names : stream
-    transmit connection.user ? with_names(@collaborators.people).merge(you: connection.user.name) : count(@collaborators.people)
   rescue Redis::BaseError => error
     logger.error "Collaborators: #{error.class} #{error.message}"
     @collaborators = nil
@@ -22,6 +21,17 @@ class CollaboratorsChannel < ActionCable::Channel::Base
 
   def unsubscribed
     tell_everyone_if_changed { @collaborators.leave(@tab) } if @collaborators
+  rescue Redis::BaseError => error
+    logger.error "Collaborators: #{error.class} #{error.message}"
+  end
+
+  # The browser asks this once it is listening, so that it can't miss a change in between.
+  def who_is_here
+    return unless @collaborators
+
+    turn = @collaborators.next_turn
+    people = @collaborators.people
+    transmit connection.user ? with_names(people, turn).merge(you: connection.user.name) : count(people, turn)
   rescue Redis::BaseError => error
     logger.error "Collaborators: #{error.class} #{error.message}"
   end
@@ -36,19 +46,21 @@ class CollaboratorsChannel < ActionCable::Channel::Base
 
   def tell_everyone_if_changed
     yield
+    turn = @collaborators.next_turn
     people = @collaborators.people
     return unless @collaborators.news?(people)
 
-    ActionCable.server.broadcast(stream, count(people))
-    ActionCable.server.broadcast(stream_with_names, with_names(people)) if Collaborators.anyone_signed_in?(people)
+    ActionCable.server.broadcast(stream, count(people, turn))
+    ActionCable.server.broadcast(stream_with_names, with_names(people, turn)) if Collaborators.anyone_signed_in?(people)
   end
 
-  def count(people)
-    { count: people.size }
+  # Messages from different Puma workers can arrive out of order. The one with the highest turn is the latest.
+  def count(people, turn)
+    { count: people.size, turn: turn }
   end
 
-  def with_names(people)
-    count(people).merge(names: Collaborators.names(people))
+  def with_names(people, turn)
+    count(people, turn).merge(names: Collaborators.names(people))
   end
 
   def stream

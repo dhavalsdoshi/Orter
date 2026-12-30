@@ -35,11 +35,16 @@ class Collaborators
   # Also called while a tab stays open, to say that it is still there.
   def join(tab)
     [key, EVERYWHERE].each { |list| store.add(list, tab) }
-    store.record_peak(Date.current.iso8601, store.entries(EVERYWHERE).size)
+    store.record_peak(Date.current.iso8601, store.size(EVERYWHERE))
   end
 
   def leave(tab)
     [key, EVERYWHERE].each { |list| store.remove(list, tab) }
+  end
+
+  # Take a turn before reading who is here: whoever has the higher turn has read the later list.
+  def next_turn
+    store.next_turn(key)
   end
 
   # People, not tabs.

@@ -9,6 +9,7 @@ class Collaborators
       super
       @lists = Hash.new { |lists, name| lists[name] = {} }
       @told = {}
+      @turns = Hash.new(0)
       @peaks = {}
     end
 
@@ -25,6 +26,14 @@ class Collaborators
         @lists[list].delete_if { |_, heard_at| heard_at < KEPT_FOR.seconds.ago }
         @lists[list].keys
       end
+    end
+
+    def size(list)
+      entries(list).size
+    end
+
+    def next_turn(list)
+      synchronize { @turns[list] += 1 }
     end
 
     def last_told(list)

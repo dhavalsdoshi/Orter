@@ -10,6 +10,7 @@ class CollaboratorsChannelTest < ActionCable::Channel::TestCase
   def open_tab(person = SecureRandom.hex(4), user: nil)
     stub_connection user: user, person: user ? "user-#{user.id}" : person
     subscribe id: @board.id, name: @board.name
+    perform :who_is_here if subscription.confirmed?
     subscription
   end
 
@@ -28,7 +29,7 @@ class CollaboratorsChannelTest < ActionCable::Channel::TestCase
   def test_two_tabs_of_one_browser_are_one_person
     open_tab("asha")
     tab = open_tab("asha")
-    assert_equal({ "count" => 1 }, transmissions.last)
+    assert_equal({ "count" => 1 }, transmissions.last.except("turn"))
     tab.unsubscribe_from_channel
     assert_equal [1], told
   end
@@ -50,19 +51,26 @@ class CollaboratorsChannelTest < ActionCable::Channel::TestCase
   def test_people_who_are_logged_in_see_each_others_names
     ravi = User.create!(provider: "google_oauth2", uid: "ravi@example.com", name: "Ravi Kumar")
     open_tab(user: users(:asha))
-    assert_equal({ "count" => 1, "names" => ["asha"], "you" => "asha" }, transmissions.last)
+    assert_equal({ "count" => 1, "names" => ["asha"], "you" => "asha" }, transmissions.last.except("turn"))
     open_tab(user: ravi)
-    assert_equal({ "count" => 2, "names" => ["asha", "Ravi Kumar"] }, told_with_names.last)
+    assert_equal({ "count" => 2, "names" => ["asha", "Ravi Kumar"] }, told_with_names.last.except("turn"))
     open_tab
-    assert_equal({ "count" => 3, "names" => ["asha", "Ravi Kumar"] }, told_with_names.last)
+    assert_equal({ "count" => 3, "names" => ["asha", "Ravi Kumar"] }, told_with_names.last.except("turn"))
   end
 
   def test_a_guest_is_only_ever_sent_a_number
     open_tab(user: users(:asha))
     guest = open_tab
-    assert_equal [{ "count" => 2 }], transmissions
+    assert_equal [{ "count" => 2 }], transmissions.map { |sent| sent.except("turn") }
     assert_equal ["collaborators_#{@board.id}"], guest.streams
-    assert(broadcasts("collaborators_#{@board.id}").all? { |message| JSON.parse(message).keys == ["count"] })
+    assert(broadcasts("collaborators_#{@board.id}").all? { |message| JSON.parse(message).keys == ["count", "turn"] })
+  end
+
+  def test_each_message_has_a_higher_turn_than_the_one_before
+    3.times { open_tab }
+    turns = broadcasts("collaborators_#{@board.id}").map { |message| JSON.parse(message)["turn"] }
+    assert_equal 3, turns.uniq.size
+    assert_equal turns.sort, turns
   end
 
   def test_a_name_that_is_an_email_address_is_not_shown

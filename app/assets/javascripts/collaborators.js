@@ -9,6 +9,7 @@
   var faces = box.querySelectorAll('.face');
   var list = box.querySelector('.collaboratorNames'); // only for someone logged in
   var you = null;
+  var latestTurn = 0;
 
   // The names of the others who are logged in. Guests are never sent any.
   var othersIn = function (names) {
@@ -44,7 +45,13 @@
 
   var consumer = ActionCable.createConsumer('/cable');
   consumer.subscriptions.create({ channel: 'CollaboratorsChannel', id: meta('retroId'), name: meta('retroName') }, {
+    connected: function () {
+      latestTurn = 0;
+      this.perform('who_is_here');
+    },
     received: function (data) {
+      if (data.turn < latestTurn) { return; } // an older message that arrived late
+      latestTurn = data.turn;
       if (data.you) { you = data.you; }
       show(data.count, data.names);
     },
