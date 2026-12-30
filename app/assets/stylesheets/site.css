@@ -147,6 +147,25 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .footerLinks { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 0; padding: 0; list-style: none; }
 .footerLinks a { display: inline-block; padding: 6px 0; }
 
+.linkButton { padding: 0; border: 0; background: none; color: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.linkButton:hover { color: var(--link-hover); }
+.footerLinks .linkButton { padding: 6px 0; color: inherit; }
+
+/* Asks before Google Analytics is used. It stays under menus and windows, and the page can scroll clear of it. */
+.cookieBanner {
+  position: fixed; z-index: 40; left: 16px; right: 16px; bottom: 16px; max-width: 860px; margin: 0 auto; padding: 16px 20px;
+  display: flex; align-items: center; gap: 12px 28px; background: var(--raised, var(--paper)); color: var(--ink);
+  border: 1px solid var(--line); border-radius: 6px; box-shadow: 0 16px 32px -12px rgba(23, 32, 58, 0.35); font-size: 16px;
+}
+.cookieBanner[hidden] { display: none; }
+.cookieBanner p { margin: 0; }
+.cookieBanner strong { display: block; }
+.cookieBanner a { white-space: nowrap; }
+.cookieActions { flex: none; display: flex; gap: 10px; }
+.cookieActions .button { min-width: 108px; }
+body:has(.cookieBanner:not([hidden])) { padding-bottom: 160px; }
+@media print { .cookieBanner { display: none; } }
+
 .lookShot[hidden] { display: none; }
 
 /* Home page: one column on the yellow band, the create card attached to its foot */
@@ -642,6 +661,9 @@ body.board .logoMark { height: 25px; }
 }
 
 @media (max-width: 760px) {
+  .cookieBanner { left: 8px; right: 8px; bottom: 8px; padding: 14px 16px; flex-direction: column; align-items: stretch; font-size: 15px; line-height: 1.4; }
+  .cookieActions .button { flex: 1; }
+  body:has(.cookieBanner:not([hidden])) { padding-bottom: 220px; }
   body { font-size: 16px; }
   .sections.cols-2, .sections.cols-3, .sections.tail-pairs { grid-template-columns: minmax(0, 1fr); }
   .points, .sections.cols-2 .points, .sections.cols-1 .points, .sections:has(> .section.full) .points { grid-template-columns: repeat(2, minmax(0, 1fr)); }

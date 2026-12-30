@@ -37,7 +37,8 @@
   <%= render 'shared/boards_claimed' if flash[:boards_claimed] %>
   <%= content_for?(:page_content) ? yield(:page_content) : yield %>
   <%= render 'shared/footer' unless content_for?(:no_footer) %>
+  <%= render 'shared/cookie_banner' %>
   <%= yield :scripts %>
-  <%= javascript_include_tag "theme" %>
+  <%= javascript_include_tag "theme", "cookie_choice" %>
 </body>
 </html>
