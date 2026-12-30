@@ -1,0 +1,57 @@
+/* Dusk: brightly lit notes on a sky that runs from night blue to plum */
+
+@media screen {
+  [data-theme=dusk] {
+    color-scheme: dark;
+
+    /* The page */
+    --backdrop: linear-gradient(172deg, #14122E 0, #2B1E52 38%, #552A60 74%, #7A3B57 100%);
+    background: #1B1736; /* shows while the page is pulled past its end */
+    --paper: #1B1736;
+    --panel: rgba(255, 255, 255, 0.13);
+    --raised: #2C2350;               /* menus and windows */
+    --card: rgba(20, 14, 44, 0.55);  /* the two cards on the home page */
+    --field: rgba(255, 255, 255, 0.1); /* where a new sticky is typed */
+    --foot: rgba(18, 12, 36, 0.6);
+    --tip: #2C2350;
+    --line: rgba(255, 240, 235, 0.24);
+    --overlay: rgba(4, 7, 16, 0.68);
+
+    /* Text on the page */
+    --ink: #FFF6F0;
+    --ink-soft: #EADFE7;
+    --muted: #E0D2E3;
+    --copy: var(--ink-soft);
+    --hint: var(--muted);
+    --headline: #FFE3C2;
+    --ink-hover: #FFFFFF;
+    --link-hover: var(--sun);
+    --danger: #FFB0A2;
+    --danger-soft: rgba(255, 130, 110, 0.16);
+    --page-ink: var(--ink);       /* the same two, for use on top of a note */
+    --page-danger: var(--danger);
+    --logo-dot: #FF8A4F;
+    --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23EDE8E4' stroke-width='2'/%3E%3C/svg%3E");
+
+    /* The six note colours, and the text on them */
+    --sun: #FFD36B;
+    --sky: #A9D2F5;
+    --coral: #FFB199;
+    --leaf: #BCE3A6;
+    --lilac: #D9C4FA;
+    --aqua: #A6E5DA;
+    --note-ink: #1E1838;
+    --note-soft: #40365C;
+    --note-paper: #FFFFFF;
+  }
+
+  /* Softly lit notes with rounded corners */
+  [data-theme=dusk] :is(.sticky, .devNote, .confirmNote, .deletedSticky, .addStickyForm, #sectionWrapper input[type=text], .editSection input[type=text]) { border-radius: 8px; }
+  [data-theme=dusk] :is(.sticky, .devNote, .confirmNote, #sectionWrapper input[type=text]) {
+    background-image: linear-gradient(160deg, rgba(255, 255, 255, 0.3), transparent 55%);
+    box-shadow: 0 14px 22px -14px rgba(10, 4, 30, 0.85);
+  }
+  [data-theme=dusk] :is(.createCard, .createBand .createCard, .confirmDialog, .ui-dialog) { border-radius: 14px; }
+  [data-theme=dusk] .lookCard { border-radius: 14px 14px 0 0; }
+  [data-theme=dusk] .heroCreate { border-radius: 10px; }
+}

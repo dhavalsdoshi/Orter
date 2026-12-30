@@ -32,8 +32,10 @@
 
     <figure class="lookCard">
       <figcaption>How does it look</figcaption>
-      <%= image_tag "board-preview.png", :alt => "An IdeaBoard with three sections of notes", :class => "lookShot", :width => 1440, :height => 700 %>
-      <%= image_tag "board-preview-dusk.webp", :alt => "An IdeaBoard with three sections of notes", :class => "lookShot onlyDusk", :width => 1440, :height => 700, :loading => "lazy" %>
+      <% Theme::ALL.each do |option| %>
+        <%= image_tag option.sample_board, :alt => "An IdeaBoard with three sections of notes", :class => "lookShot", :width => 1440, :height => 700,
+              :loading => ("lazy" unless option == theme), :hidden => option != theme, :data => { :theme_id => option.id } %>
+      <% end %>
     </figure>
   </div>
 </section>

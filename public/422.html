@@ -55,27 +55,9 @@ code{font-family:inherit;font-weight:700;background:rgba(255,255,255,.55);paddin
   .button{flex:1 1 100%}
 }
 @media (prefers-reduced-motion:reduce){.note{animation:none}}
-/* The Dusk theme, as chosen on the site */
-[data-theme=dusk]{color-scheme:dark}
-[data-theme=dusk]{--ink:#FFF6F0;--soft:#EADFE7;--head:#FFE3C2;--sun:#FFD36B;--dark:#1E1838;background:#1B1736}
-[data-theme=dusk] body{color:var(--ink)}
-[data-theme=dusk] body{background:linear-gradient(172deg,#14122E 0,#2B1E52 38%,#552A60 74%,#7A3B57 100%)}
-[data-theme=dusk] a,[data-theme=dusk] header a{color:var(--ink)}
-[data-theme=dusk] .logo g{fill:var(--ink)}
-[data-theme=dusk] .logo rect{fill:#FF8A4F}
-[data-theme=dusk] h1{color:var(--head)}
-[data-theme=dusk] .lead,[data-theme=dusk] .help{color:var(--soft)}
-[data-theme=dusk] .help{border-top-color:rgba(255,255,255,.2)}
-[data-theme=dusk] .note{color:var(--dark)}
-[data-theme=dusk] code{background:rgba(255,255,255,.14)}
-[data-theme=dusk] .button{border-color:var(--ink)}
-[data-theme=dusk] .primary{background:var(--sun);border-color:var(--sun);color:var(--dark)}
-[data-theme=dusk] .primary:hover{background:#FFFFFF;border-color:#FFFFFF;color:var(--dark)}
-[data-theme=dusk] .secondary{color:var(--ink)}
-[data-theme=dusk] .secondary:hover{background:rgba(255,255,255,.14)}
-[data-theme=dusk] .button:focus-visible,[data-theme=dusk] header a:focus-visible,[data-theme=dusk] .help a:focus-visible{outline-color:var(--ink)}
 </style>
-<script>(function(){var t=(document.cookie.match(/(?:^|; )theme=(dusk)(?:;|$)/)||[])[1];if(t){document.documentElement.setAttribute('data-theme',t)}})()</script>
+<script>(function(){var t=(document.cookie.match(/(?:^|; )theme=([a-z-]+)(?:;|$)/)||[])[1];if(t&&t!=='light'){document.documentElement.setAttribute('data-theme',t)}})()</script>
+<link rel="stylesheet" href="/error-themes.css">
 </head>
 <body>
 <!-- public/422.html: a static page, served by Rails and by nginx, that works when the app is down. -->

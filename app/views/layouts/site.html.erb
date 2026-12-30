@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"<%= raw(' data-theme="dusk"') if theme == "dusk" %>>
+<html lang="en"<%= tag.attributes(:data => { :theme => theme.id }) unless theme.default? %>>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -14,7 +14,7 @@
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="manifest" href="/site.webmanifest">
-  <meta name="theme-color" content="<%= ApplicationHelper::THEME_COLOURS[theme] %>">
+  <meta name="theme-color" content="<%= theme.bar_colour %>">
   <meta property="og:site_name" content="IdeaBoardz">
   <meta property="og:type" content="website">
   <meta property="og:title" content="<%= page_title %>">

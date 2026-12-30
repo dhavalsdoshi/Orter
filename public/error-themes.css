@@ -1,0 +1,24 @@
+/* The themes on the error pages (400, 404, 422 and 500.html), which work without the app. */
+
+/* Each theme's settings. Same colours as its file in app/assets/stylesheets/themes. */
+[data-theme=dusk]{color-scheme:dark;background:#1B1736;
+  --backdrop:linear-gradient(172deg,#14122E 0,#2B1E52 38%,#552A60 74%,#7A3B57 100%);
+  --ink:#FFF6F0;--soft:#EADFE7;--head:#FFE3C2;--sun:#FFD36B;--dark:#1E1838;--logo-dot:#FF8A4F;
+  --line:rgba(255,255,255,.2);--panel:rgba(255,255,255,.14);--ink-hover:#FFFFFF}
+
+/* What they have in common */
+[data-theme] body{color:var(--ink);background:var(--backdrop)}
+[data-theme] a,[data-theme] header a{color:var(--ink)}
+[data-theme] .logo g{fill:var(--ink)}
+[data-theme] .logo rect{fill:var(--logo-dot)}
+[data-theme] h1{color:var(--head)}
+[data-theme] .lead,[data-theme] .help{color:var(--soft)}
+[data-theme] .help{border-top-color:var(--line)}
+[data-theme] .note{color:var(--dark)}
+[data-theme] code{background:var(--panel)}
+[data-theme] .button{border-color:var(--ink)}
+[data-theme] .primary{background:var(--sun);border-color:var(--sun);color:var(--dark)}
+[data-theme] .primary:hover{background:var(--ink-hover);border-color:var(--ink-hover);color:var(--dark)}
+[data-theme] .secondary{color:var(--ink)}
+[data-theme] .secondary:hover{background:var(--panel)}
+[data-theme] .button:focus-visible,[data-theme] header a:focus-visible,[data-theme] .help a:focus-visible{outline-color:var(--ink)}

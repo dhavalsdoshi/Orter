@@ -1,0 +1,9 @@
+<%# Holds every theme and shows the one a click switches to. theme.js reads the list from here. %>
+<button type="button" class="navLink themeSwitch">
+  <% Theme::ALL.each do |option| %>
+    <%= tag.span :class => "themeOption", :hidden => option != theme.next, :data => { :id => option.id, :bar_colour => option.bar_colour } do %>
+      <%= render "shared/theme_icons/#{option.id}" %>
+      <span class="themeWord"><span class="visuallyHidden">Switch to </span><%= option.name %></span>
+    <% end %>
+  <% end %>
+</button>

@@ -39,8 +39,22 @@ Google login works at http://localhost:3000 with no setup.
 
 == Stylesheets and scripts
 
-All styles are in app/assets/stylesheets/site.css, plain CSS with no build step.
+Styles are in app/assets/stylesheets/site.css, plain CSS with no build step.
 jQuery and jQuery UI are vendored in vendor/assets/javascripts.
+
+== Themes
+
+site.css is the light theme, the default. Every other theme is a set of values on top of it.
+To add one called "mint":
+
+1. app/models/theme.rb: add new("mint", "Mint", "#0E2B25") to the list. The header's button follows its order.
+2. app/assets/stylesheets/themes/mint.css: copy dusk.css, change [data-theme=dusk] to [data-theme=mint]
+   and set your colours. The file is picked up by itself. Rules that every theme needs go in themes/shared.css.
+3. app/views/shared/theme_icons/_mint.html.erb: a small icon for the button.
+4. app/assets/images/board-preview-mint.webp: a 1440x700 picture of a board in the theme, for the home page.
+5. public/error-themes.css: copy the [data-theme=dusk] settings, for the error pages.
+
+bin/rails test says so if any of these is missing. Restart the app after changing the list.
 
 == Production
 

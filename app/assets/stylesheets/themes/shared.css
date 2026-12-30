@@ -1,0 +1,51 @@
+/*
+ * What every theme other than light has in common. A theme is chosen by data-theme on <html>; without it the page is light.
+ * These rules only read settings. The values, and anything only one theme does, belong in that theme's own file.
+ * README, "Themes", has the steps for adding one.
+ */
+
+/* Screen only, so a printed page is always the light one */
+@media screen {
+  /* What is behind everything. It stays put while the page scrolls. */
+  [data-theme] body, [data-theme] body.board { background: transparent; min-height: 100vh; }
+  [data-theme] body::before {
+    content: ""; position: fixed; inset: 0; z-index: -1;
+    background: var(--backdrop);
+  }
+
+  /* Notes keep dark text on their own colour, whatever the page around them does */
+  [data-theme] :is(.sticky, .ui-dialog, .confirmNote, .devNote, .deletedSticky, .removeNewSection, #sectionWrapper input[type=text], .editSection input[type=text]) {
+    --ink: var(--note-ink); --ink-soft: var(--note-soft); --paper: var(--note-paper); --ink-hover: #3A3F55; --link-hover: var(--note-ink);
+    --danger: #A81E13; --danger-soft: rgba(255, 255, 255, 0.5); --lift: rgba(0, 0, 0, 0.7);
+    color: var(--ink);
+  }
+  [data-theme] .sticky:focus-visible, [data-theme] .sticky.ui-state-highlight, [data-theme] #sectionWrapper input:focus, [data-theme] .panelFields input[type=text]:focus { outline-color: var(--page-ink); }
+  [data-theme] #sectionWrapper input.invalid, [data-theme] .panelFields input[type=text].invalid { outline-color: var(--page-danger); }
+  [data-theme] .devNote::before { background: rgba(255, 255, 255, 0.4); }
+
+  [data-theme] .siteHeader, [data-theme] body.home .siteHeader, [data-theme] .hero, [data-theme] .createBand { background: transparent; }
+  [data-theme] .createBand { border-top: 1px solid var(--line); }
+  [data-theme] .siteFooter { background: var(--foot); color: var(--ink); }
+  [data-theme] .siteFooter a, [data-theme] .siteFooter .logoMark { color: var(--ink); }
+  [data-theme] .logoMark, [data-theme] body.home .logoMark { --logo-note: var(--logo-dot); }
+  [data-theme] .navPanel, [data-theme] .confirmDialog { background: var(--raised); border: 1px solid var(--line); }
+  [data-theme] .lookCard, [data-theme] .createCard { background: var(--card); }
+  [data-theme] .hero h1 { color: var(--headline); }
+  [data-theme] .testDrive a { color: var(--sun); }
+  [data-theme] .heroCreate, [data-theme] .formContainer input[type=submit] { background: var(--sun); color: var(--note-ink); }
+  [data-theme] .heroCreate:hover, [data-theme] .formContainer input[type=submit]:hover { background: var(--ink-hover); color: var(--note-ink); }
+  [data-theme] .formatChip { background: transparent; }
+  [data-theme] .g-recaptcha { color-scheme: light; }
+  [data-theme] .addStickyForm { background: var(--field); }
+  [data-theme] .addStickyForm textarea { background: transparent; }
+  [data-theme] .addStickyForm textarea::placeholder, [data-theme] .searchBox input::placeholder { color: var(--muted); opacity: 1; }
+  [data-theme] .addStickyButton { color: var(--note); }
+  [data-theme] .ownBoard, [data-theme] .boardsClaimed { box-shadow: inset 4px 0 0 var(--sun); }
+  [data-theme] .ownBoardActions .ownBoardLater:hover { background: var(--panel); }
+  [data-theme] .confirmOk.isDanger, [data-theme] .confirmOk.isDanger:hover { background: #C23325; border-color: #C23325; color: #FFFFFF; }
+  [data-theme] .confirmOk.isDanger:hover { background: #A81E13; border-color: #A81E13; }
+  [data-theme] .sort select, [data-theme] .formContainer select {
+    background-image: var(--arrow);
+  }
+  [data-theme] select option { background: var(--raised); color: var(--ink); }
+}
