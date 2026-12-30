@@ -1,5 +1,5 @@
 // On every page, without jQuery: the header's button, which switches to the next theme.
-// The themes and their order come from the button itself (app/models/theme.rb), so nothing here names one.
+// The themes and their order come from the button itself (app/lib/theme.rb), so nothing here names one.
 (function () {
   var root = document.documentElement;
   var options = Array.prototype.slice.call(document.querySelectorAll('.themeOption'));

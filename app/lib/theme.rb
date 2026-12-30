@@ -1,4 +1,5 @@
-# The site's themes, in the order the header's button goes through them. The first is the default.
+# The site's themes: a fixed list, with nothing in the database. The header's button goes through them
+# in this order, and the first is the default.
 # Each one has a stylesheet, an icon and a sample board; README, "Themes", has the steps for adding one.
 class Theme
   attr_reader :id, :name, :bar_colour
