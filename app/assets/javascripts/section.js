@@ -21,6 +21,7 @@ Section.prototype.addSticky = function (stickyText, boardId, boardName) {
 };
 
 Section.prototype.attachSticky = function (point, animation) {
+  if ($('#section' + point.section_id + ' #point' + point.id).length > 0) { return; } // already shown
   var sticky = Sticky.createFrom(point.message, point.votes_count, point.id);
   sticky.attachTo(point.section_id, animation);
   this.stickies.push(sticky);
@@ -112,7 +113,6 @@ var Ideaboardz = function () {
     firstLoad = false;
     $U.filterStickies();
     $U.sortStickies();
-    setTimeout(that.refreshSections, 10000);
   };
 
   // Puts back a sticky the owner has just restored, without waiting for the next refresh.
@@ -157,21 +157,108 @@ var Ideaboardz = function () {
     return $('#section' + point.section_id + ' #point' + point.id).length > 0;
   };
 
-  this.refreshSections = function () {
+  // Asks for the whole board every 10 seconds. While changes come over a live connection, that is only a check
+  // now and then, in case one was missed.
+  var EVERY = 10 * 1000;
+  var EVERY_WHILE_LIVE = 5 * 60 * 1000;
+  var live = false;
+  var changesSeen = 0;
+  var latest = {}; // the latest change to each sticky, by its id
+  var request = 0;
+  var timer = null;
+
+  var refreshIn = function (wait) {
+    clearTimeout(timer);
+    timer = setTimeout(that.refreshSections, wait);
+  };
+
+  $(document).on('live:started', function () {
+    live = true;
+    latest = {};
+    refreshIn(0); // whatever changed before it started
+  }).on('live:missed', function () {
+    refreshIn(0);
+  }).on('live:stopped', function () {
+    if (!live) { return; }
+    live = false;
+    refreshIn(Math.random() * EVERY); // spread out, as a restart of the server stops them all at once
+  }).on('live:change', function (e, change) {
+    changesSeen++;
+    var id = change.saved ? change.saved.id : change.removed;
+    if (latest[id] && change.turn < latest[id].turn) { return; } // an older message that arrived late
+    latest[id] = change;
+    show(change, change.isOwn);
+    tidyUp();
+  }).on('ajaxComplete', function (e, request, settings) {
+    // This tab has just shown its own change from what it knew before. Others may have changed the sticky since.
+    if (!live || settings.type === 'GET') { return; }
+    Object.keys(latest).forEach(function (id) { show(latest[id], false); });
+    tidyUp();
+  });
+
+  var show = function (change, isOwn) {
+    if (change.saved) { showSaved(change.saved, isOwn); } else { removeSticky(change.removed); }
+  };
+
+  var stickyOnBoard = function (id) {
+    var element = $('.points #point' + id);
+    return element.length ? new Sticky(element.first()) : null;
+  };
+
+  // This tab shows its own new and moved stickies itself, with their own animations.
+  var showSaved = function (point, isOwn) {
+    var sticky = stickyOnBoard(point.id);
+    if (sticky && sticky.sectionId() === point.section_id) {
+      sticky.update(point.message, point.votes_count);
+      return;
+    }
+    var section = findSectionBy(point.section_id);
+    if (isOwn || !section) { return; }
+    if (sticky) { sticky.element.remove(); }
+    section.attachSticky(point, sticky ? 'land' : 'pop');
+  };
+
+  var removeSticky = function (id) {
+    var sticky = stickyOnBoard(id);
+    if (sticky) { sticky.removeFromDom(); }
+  };
+
+  var tidying = null;
+  var tidyUp = function () {
+    clearTimeout(tidying);
+    tidying = setTimeout(function () {
+      $U.filterStickies();
+      $U.sortStickies();
+    }, 50);
+  };
+
+  this.refreshSections = function (attempt) {
     if (shouldPoll) {
+      var thisRequest = ++request;
+      var seenBefore = changesSeen;
       var retroId = $('meta[name="retroId"]').attr('content');
       var retroName = $('meta[name="retroName"]').attr('content');
       $.ajax({
         url: "/retros/" + encodeURIComponent(retroName) + "/" + retroId + "/points.json",
         dataType: 'json',
-        success: displaySectionPoints,
+        success: function (data) {
+          if (thisRequest !== request) { return; }
+          // A live change that arrived meanwhile may not be in this answer, so ask again.
+          if (changesSeen !== seenBefore && (attempt || 0) < 3) {
+            that.refreshSections((attempt || 0) + 1);
+            return;
+          }
+          if (changesSeen === seenBefore) { latest = {}; }
+          displaySectionPoints(data);
+          refreshIn(live ? EVERY_WHILE_LIVE : EVERY);
+        },
         error: function () {
-          setTimeout(that.refreshSections, 15000);
+          if (thisRequest === request) { refreshIn(15000); }
         },
         timeout: 9000
       });
     } else {
-      setTimeout(that.refreshSections, 10000);
+      refreshIn(EVERY);
     }
   };
 };

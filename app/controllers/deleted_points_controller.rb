@@ -18,7 +18,7 @@ class DeletedPointsController < ApplicationController
   def restore
     deleted = deleted_points.find(params[:point_id])
     deleted.undestroy!
-    @retrospective.clear_points_cache
+    stickies_changed(@retrospective, deleted.id)
     render :json => Point.find(deleted.id).to_json(:methods => :votes_count)
   end
 

@@ -1,6 +1,7 @@
 class Collaborators
   class RedisStore
     PREFIX = "orter:collaborators:"
+    TURNS_KEPT_FOR = 24 * 60 * 60
     PEAKS_KEPT_FOR = 180 * 24 * 60 * 60
 
     def initialize(url)
@@ -31,8 +32,12 @@ class Collaborators
     def next_turn(list)
       @redis.pipelined do |redis|
         redis.incr("#{PREFIX}#{list}:turn")
-        redis.expire("#{PREFIX}#{list}:turn", KEPT_FOR)
+        redis.expire("#{PREFIX}#{list}:turn", TURNS_KEPT_FOR)
       end.first
+    end
+
+    def latest_turn(list)
+      @redis.get("#{PREFIX}#{list}:turn").to_i
     end
 
     def last_told(list)

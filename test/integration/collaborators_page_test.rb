@@ -11,7 +11,7 @@ class CollaboratorsPageTest < ActionDispatch::IntegrationTest
   def test_it_is_off_unless_switched_on
     open_board
     assert_select ".collaborators", 0
-    assert_select "script[src*=collaborators]", 0
+    assert_select "script[src*=live]", 0
     assert_raises(ActionController::RoutingError) { get "/cable" }
   end
 
@@ -20,7 +20,8 @@ class CollaboratorsPageTest < ActionDispatch::IntegrationTest
     open_board
     assert_select "span.collaborators[hidden]", 1
     assert_select ".collaboratorNames", 0, "a guest has no list of names"
-    assert_select "script[src*=collaborators]", 1
+    assert_select "script[src*=live]", 1
+    assert_select "meta[name=liveUpdates]", 0
     get "/privacy"
     assert_match "how many people are there", response.body
   end

@@ -1,12 +1,11 @@
 # Tells everyone with a board open how many people are there. Only people who are logged in are also told
 # the names of the others who are: guests listen to a stream that never carries a name.
-class CollaboratorsChannel < ActionCable::Channel::Base
+class CollaboratorsChannel < ApplicationCable::Channel
   # More often than Collaborators::KEPT_FOR, so that only connections that have gone are forgotten.
   periodically :still_here, every: 30.seconds
 
-  # Like the board itself, this needs the board's name as well as its id.
   def subscribed
-    board = Retro.at(params[:id], params[:name])
+    board = requested_board if Rails.configuration.x.show_collaborators
     return reject unless board
 
     @collaborators = Collaborators.new(board.id)
@@ -14,7 +13,7 @@ class CollaboratorsChannel < ActionCable::Channel::Base
     tell_everyone_if_changed { @collaborators.join(@tab) }
     stream_from connection.user ? stream_with_names : stream
   rescue Redis::BaseError => error
-    logger.error "Collaborators: #{error.class} #{error.message}"
+    log_redis_error(error)
     @collaborators = nil
     reject
   end
@@ -22,18 +21,18 @@ class CollaboratorsChannel < ActionCable::Channel::Base
   def unsubscribed
     tell_everyone_if_changed { @collaborators.leave(@tab) } if @collaborators
   rescue Redis::BaseError => error
-    logger.error "Collaborators: #{error.class} #{error.message}"
+    log_redis_error(error)
   end
 
   # The browser asks this once it is listening, so that it can't miss a change in between.
   def who_is_here
-    return unless @collaborators
+    return if @collaborators.nil? || asked_too_soon?
 
     turn = @collaborators.next_turn
     people = @collaborators.people
     transmit connection.user ? with_names(people, turn).merge(you: connection.user.name) : count(people, turn)
   rescue Redis::BaseError => error
-    logger.error "Collaborators: #{error.class} #{error.message}"
+    log_redis_error(error)
   end
 
   private
@@ -41,7 +40,7 @@ class CollaboratorsChannel < ActionCable::Channel::Base
   def still_here
     tell_everyone_if_changed { @collaborators.join(@tab) } if @collaborators
   rescue Redis::BaseError => error
-    logger.error "Collaborators: #{error.class} #{error.message}"
+    log_redis_error(error)
   end
 
   def tell_everyone_if_changed

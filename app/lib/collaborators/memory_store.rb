@@ -36,6 +36,10 @@ class Collaborators
       synchronize { @turns[list] += 1 }
     end
 
+    def latest_turn(list)
+      synchronize { @turns[list] }
+    end
+
     def last_told(list)
       synchronize { @told[list] }
     end

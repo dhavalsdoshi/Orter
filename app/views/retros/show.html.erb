@@ -8,6 +8,7 @@
 <% content_for :head do %>
   <meta name="retroId" content="<%= @retrospective.id %>">
   <meta name="retroName" content="<%= @retrospective.name %>">
+  <% if live_updates? %><meta name="liveUpdates" content="on"><% end %>
 <% end %>
 
 <% content_for :header_title do %>
@@ -115,5 +116,5 @@
 
 <% content_for :scripts do %>
   <%= javascript_include_tag "board" %>
-  <%= javascript_include_tag "collaborators" if show_collaborators? %>
+  <%= javascript_include_tag "live" if show_collaborators? || live_updates? %>
 <% end %>

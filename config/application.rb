@@ -30,7 +30,9 @@ module Gorter
     # SHOW_COLLABORATORS=true shows who has a board open, over a WebSocket at /cable.
     config.x.show_collaborators = ENV["SHOW_COLLABORATORS"] == "true"
     config.x.live_connections_per_worker = ENV.fetch("LIVE_CONNECTIONS_PER_WORKER", 125).to_i
-    config.action_cable.mount_path = nil unless config.x.show_collaborators
+    # LIVE_UPDATES=true sends changes to stickies over the same connection, instead of browsers asking for them.
+    config.x.live_updates = ENV["LIVE_UPDATES"] == "true"
+    config.action_cable.mount_path = nil unless config.x.show_collaborators || config.x.live_updates
 
     # Settings in config/environments/* take precedence over those specified here.
     # Application configuration should go into files in config/initializers

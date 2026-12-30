@@ -3,8 +3,11 @@ require File.dirname(__FILE__) + '/../test_helper'
 class CollaboratorsChannelTest < ActionCable::Channel::TestCase
   setup do
     Collaborators.instance_variable_set(:@store, nil)
+    Rails.configuration.x.show_collaborators = true
     @board = retros(:one)
   end
+
+  teardown { Rails.configuration.x.show_collaborators = false }
 
   # Opens the board in another tab, of the same person if given one.
   def open_tab(person = SecureRandom.hex(4), user: nil)
@@ -87,7 +90,7 @@ class CollaboratorsChannelTest < ActionCable::Channel::TestCase
   end
 
   def test_a_board_needs_its_name_as_well_as_its_id
-    stub_connection
+    stub_connection user: nil, person: "x"
     subscribe id: @board.id, name: "a guess"
     assert subscription.rejected?
     assert_equal 0, Collaborators.new(@board.id).people.size

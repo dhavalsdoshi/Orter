@@ -1,11 +1,9 @@
-// Shows how many people have this board open, live, and to someone logged in, the names of the others who are. On the board page, only when the feature is on.
+// Shows how many people have this board open, live, and to someone logged in, the names of the others who are.
 // If the connection can't be made, or is refused because the server is full, nothing shows and the board works as usual.
-//= require actioncable
 (function () {
-  var HIDDEN_FOR = 60 * 1000;
   var MOST_FACES = 5;
-  var meta = function (name) { return document.querySelector('meta[name="' + name + '"]').getAttribute('content'); };
   var box = document.querySelector('.collaborators');
+  if (!box) { return; }
   var faces = box.querySelectorAll('.face');
   var list = box.querySelector('.collaboratorNames'); // only for someone logged in
   var you = null;
@@ -43,8 +41,7 @@
     if (list) { showNames(count, others); }
   };
 
-  var consumer = ActionCable.createConsumer('/cable');
-  consumer.subscriptions.create({ channel: 'CollaboratorsChannel', id: meta('retroId'), name: meta('retroName') }, {
+  $L.follow('CollaboratorsChannel', {
     connected: function () {
       latestTurn = 0;
       this.perform('who_is_here');
@@ -55,18 +52,6 @@
       if (data.you) { you = data.you; }
       show(data.count, data.names);
     },
-    disconnected: function () { show(0); },
-    rejected: function () { consumer.disconnect(); }
-  });
-
-  // A tab left in the background gives up its connection after a minute, and gets it back when it is looked at.
-  var leaving = null;
-  document.addEventListener('visibilitychange', function () {
-    clearTimeout(leaving);
-    if (document.hidden) {
-      leaving = setTimeout(function () { consumer.disconnect(); show(0); }, HIDDEN_FOR);
-    } else {
-      consumer.connect();
-    }
+    disconnected: function () { show(0); }
   });
 })();

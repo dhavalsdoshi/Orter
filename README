@@ -72,4 +72,6 @@ Optional features are off until switched on in the environment. Restart the app 
     REDIS_URL             redis://:PASSWORD@127.0.0.1:6379/1, which the Puma workers share the count through
     nginx                 a location for /cable that passes on the Upgrade and Connection headers
     LIVE_CONNECTIONS_PER_WORKER   125 unless set. With four Puma workers, 500 in all. Past it, a board works without the count.
-    bin/rails collaborators:peaks shows the most live connections on each day.
+  LIVE_UPDATES=true       changes to stickies go over the same connection, with the same needs, and appear at once.
+                          Browsers without a connection go on asking for changes every 10 seconds.
+    bin/rails collaborators:peaks, while SHOW_COLLABORATORS is on, shows the most live connections on each day.

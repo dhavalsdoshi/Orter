@@ -14,7 +14,7 @@ class PointsController < ApplicationController
         respond_to do |format|
           if point.save
             flash[:notice] = 'Point was successfully created.'
-            delete_cache_for(point)
+            stickies_changed(point.section.retro, point.id)
             format.json { render :json => point.to_json(:methods => :votes_count), :status => :created, :location => point }
           else
             format.json { render :json => point.errors, :status => :unprocessable_entity }
@@ -37,7 +37,7 @@ class PointsController < ApplicationController
     #point_params = params[:point]
     #point_params[:message] = CGI.escapeHTML(point_params[:message])
     if point.update(point_params)
-      delete_cache_for(point)
+      stickies_changed(point.section.retro, point.id)
       head :ok
     else
       render :json => point.errors.to_json, :status => :unprocessable_entity
@@ -48,7 +48,7 @@ class PointsController < ApplicationController
     point = point_still_saying(params[:message])
     return head :unprocessable_entity if point.nil?
     point.destroy
-    delete_cache_for(point)
+    stickies_changed(point.section.retro, point.id)
     respond_to do |format|
       format.json { head :ok }
     end
@@ -75,12 +75,8 @@ class PointsController < ApplicationController
     end
 
     point.merge!(other, params[:point][:message].to_s)
-    delete_cache_for(point)
+    stickies_changed(point.section.retro, point.id, other.id)
     head :ok
-  end
-
-  def delete_cache_for(point)
-    point.section.retro.clear_points_cache
   end
 
   def points_json(params)

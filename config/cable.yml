@@ -9,3 +9,5 @@ production:
   adapter: redis
   url: <%= ENV["REDIS_URL"] %>
   channel_prefix: orter
+  # Every second for a day. See config/initializers/action_cable.rb.
+  reconnect_attempts: <%= [1] * 86_400 %>

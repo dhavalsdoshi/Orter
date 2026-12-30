@@ -7,7 +7,7 @@ class VotesController < ApplicationController
     vote = Vote.new(:point => point)
     respond_to do |format|
       if point && vote.save
-        board.clear_points_cache
+        stickies_changed(board, point.id)
         format.json  { render :json => vote.to_json, :status => :created }
       else
         format.json  { render :json => {:error => "This sticky isn't on this board"}.to_json, :status => :unprocessable_entity }

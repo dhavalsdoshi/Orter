@@ -2,5 +2,5 @@
 //= link site.css
 //= link home.js
 //= link board.js
-//= link collaborators.js
+//= link live.js
 //= link theme.js
