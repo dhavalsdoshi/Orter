@@ -67,7 +67,7 @@ $(function () {
         (next.length ? next : $(dialog).find('.confirmOk')).trigger('focus');
         if (!list.children('.deletedSticky').length && list.children('.deletedMore').length) { load(); }
         $(document).trigger('sticky:restored', [point]);
-        $a.trackEvent('point', 'restore', point.id);
+        $a.trackEvent('point', 'restore');
       },
       error: function (request) {
         button.prop('disabled', false);

@@ -63,7 +63,7 @@ $(function () {
       invalid[0].focus();
       return;
     }
-    $a.trackEvent('board', 'edit', $('meta[name="retroId"]').attr('content'));
+    $a.trackEvent('board', 'edit');
     form.find('.confirmOk').prop('disabled', true).text('Saving...');
   });
 

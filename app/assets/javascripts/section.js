@@ -5,7 +5,7 @@ var Section = function (section) {
 
 Section.prototype.addSticky = function (stickyText, boardId, boardName) {
   var thisSection = this;
-  $a.trackEvent('point', 'create', "section-" + thisSection.id);
+  $a.trackEvent('point', 'create');
   $.ajax({
     url: "/api/retros/" + encodeURIComponent(boardId) + "/" + encodeURIComponent(boardName) + "/sections/" + encodeURIComponent(thisSection.id) + "/points",
     data: {
@@ -200,16 +200,16 @@ $(function () {
   $U.watchPacking();
   $('#sortBy').on('change', $U.sortStickies).trigger('change');
   $('#sortBy').on('change', function () {
-    $a.trackEvent('board', 'sortBy', $('#sortBy').val());
+    $a.trackEvent('board', 'sort', $('#sortBy').val());
   });
   $('#search').on('keyup input', $U.filterStickies);
   $('#search').on('blur', function () {
     var searchTerm = $('#search').val();
-    if (searchTerm.length > 0) $a.trackEvent('board', 'search', searchTerm);
+    if (searchTerm.length > 0) $a.trackEvent('board', 'search');
   });
   $('#retro_section_id').on('change', $U.filterSection).trigger('change');
   $('#retro_section_id').on('change', function () {
-    $a.trackEvent('board', 'filterSection', $('#retro_section_id option:selected').text());
+    $a.trackEvent('board', 'filter');
   });
 
   // Drop a sticky on another section to move it there.
@@ -220,7 +220,7 @@ $(function () {
     classes: { 'ui-droppable-hover': 'ui-state-highlight' },
     drop: function (event, ui) {
       var sticky = new Sticky(ui.draggable);
-      $a.trackEvent('point', 'changeSection', sticky.id);
+      $a.trackEvent('point', 'move');
       sticky.moveTo(new Section($(this)));
     }
   });

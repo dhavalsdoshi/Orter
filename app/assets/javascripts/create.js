@@ -18,8 +18,8 @@ $(function () {
       firstInvalid.focus();
       return;
     }
-    $a.trackEvent('board', 'create', $('#name').val());
-    $a.trackEvent('board', 'template', $('#NumberOfSections option:selected').text() + '-' + $('#NumberOfSections option:selected').val());
+    $a.trackEvent('board', 'create');
+    $a.trackEvent('board', 'template', $('#NumberOfSections option:selected').text().trim());
   });
 
   var boardTemplates = {

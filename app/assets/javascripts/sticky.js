@@ -59,7 +59,7 @@ Sticky.prototype.attachTo = function (sectionId, animation) {
     classes: { 'ui-droppable-hover': 'ui-state-highlight' },
     greedy: true,
     drop: function (event, ui) {
-      $a.trackEvent('point', 'merge', thisSticky.id);
+      $a.trackEvent('point', 'merge');
       thisSticky.merge(new Sticky(ui.draggable));
     }
   }).off('click keydown').on('click', function () {
@@ -157,7 +157,7 @@ Sticky.prototype.removeFromDom = function () {
 
 Sticky.prototype.remove = function () {
   this.removeFromDom();
-  $a.trackEvent('point', 'delete', this.id);
+  $a.trackEvent('point', 'delete');
   $.ajax({
     url: "/api/retros/" + encodeURIComponent(this.retroId) + "/" + encodeURIComponent(this.retroName) + "/sections/" + "62637514" + "/points/" + encodeURIComponent(this.id),
     type: "DELETE",

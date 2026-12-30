@@ -5,7 +5,7 @@ $(document).on('click', '.removeBoardFromFav', function () {
   var boardName = this.getAttribute('data-board-name'),
       boardId = this.getAttribute('data-board-id'),
       element = this;
-  $a.trackEvent('board', 'delete', boardId);
+  $a.trackEvent('board', 'remove_from_list');
   $C.confirm({
     title: 'Remove “' + boardName + '” from My Boardz?',
     message: 'Only your list changes: the board and its stickies stay as they are.',
