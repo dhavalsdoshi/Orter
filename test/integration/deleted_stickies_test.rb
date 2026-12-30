@@ -1,7 +1,7 @@
 require File.dirname(__FILE__) + '/../test_helper'
 
 class DeletedStickiesTest < ActionDispatch::IntegrationTest
-  # The host in config/initializers/omniauth.rb, where OmniAuth sends the callback.
+  # The host in config/omniauth.yml, where OmniAuth sends the callback.
   setup do
     Rails.configuration.x.restore_stickies = true
     host! "localhost:3000"

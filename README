@@ -35,9 +35,7 @@ to compress JavaScript in assets:precompile.
 
     bin/rails server
 
-Logging in locally needs a Google OAuth client of your own that allows
-http://localhost:3000/auth/google_oauth2/callback. Put GOOGLE_CLIENT_ID and
-GOOGLE_CLIENT_SECRET in config/application.yml. Everything else works without it.
+Google login works at http://localhost:3000 with no setup.
 
 == Stylesheets and scripts
 

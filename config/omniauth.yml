@@ -1,0 +1,14 @@
+# The development login works only on localhost, so it can stay here. The live site's id and secret never do:
+# set GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET on the server.
+development:
+  host: http://localhost:3000
+  id: 45486672807.apps.googleusercontent.com
+  secret: ncK0Anc4VO_QnKcrijVDqlQX
+
+test:
+  host: http://localhost:3000
+  id: 45486672807.apps.googleusercontent.com
+  secret: ncK0Anc4VO_QnKcrijVDqlQX
+
+production:
+  host: https://ideaboardz.com

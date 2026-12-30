@@ -1,7 +1,7 @@
 require File.dirname(__FILE__) + '/../test_helper'
 
 class GuestBoardsTest < ActionDispatch::IntegrationTest
-  # The host in config/initializers/omniauth.rb, where OmniAuth sends the callback.
+  # The host in config/omniauth.yml, where OmniAuth sends the callback.
   setup { host! "localhost:3000" }
 
   def create_board(name)

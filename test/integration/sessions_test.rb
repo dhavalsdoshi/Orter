@@ -1,7 +1,7 @@
 require File.dirname(__FILE__) + '/../test_helper'
 
 class SessionsTest < ActionDispatch::IntegrationTest
-  # The host in config/initializers/omniauth.rb, where OmniAuth sends the callback.
+  # The host in config/omniauth.yml, where OmniAuth sends the callback.
   setup { host! "localhost:3000" }
 
   def test_signing_in_creates_the_user_once

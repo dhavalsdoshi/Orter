@@ -1,8 +1,12 @@
-# Where Google sends people back to after they log in.
-OmniAuth.config.full_host = Rails.env.production? ? 'https://ideaboardz.com' : 'http://localhost:3000'
+omni_auth = YAML.load_file(Rails.root.join('config/omniauth.yml'))[Rails.env]
 
-# The Google login's id and secret come from the environment or config/application.yml. Never commit them.
-if Rails.env.production? && (ENV['GOOGLE_CLIENT_ID'].blank? || ENV['GOOGLE_CLIENT_SECRET'].blank?)
+# Where Google sends people back to after they log in.
+OmniAuth.config.full_host = omni_auth['host']
+
+# From the environment or config/application.yml on the live site, and from omniauth.yml everywhere else.
+google_id = ENV['GOOGLE_CLIENT_ID'].presence || omni_auth['id']
+google_secret = ENV['GOOGLE_CLIENT_SECRET'].presence || omni_auth['secret']
+if google_id.blank? || google_secret.blank?
   Rails.logger.error 'Google login will not work: set GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET'
 end
 
@@ -10,5 +14,5 @@ end
 OmniAuth.config.before_request_phase { |env| GuestBoards.login_started(env) }
 
 Rails.application.config.middleware.use OmniAuth::Builder do
-  provider :google_oauth2, ENV['GOOGLE_CLIENT_ID'], ENV['GOOGLE_CLIENT_SECRET'], :scope => 'email, profile', :skip_jwt => true
+  provider :google_oauth2, google_id, google_secret, :scope => 'email, profile', :skip_jwt => true
 end
