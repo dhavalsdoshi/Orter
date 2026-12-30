@@ -35,6 +35,10 @@ to compress JavaScript in assets:precompile.
 
     bin/rails server
 
+Logging in locally needs a Google OAuth client of your own that allows
+http://localhost:3000/auth/google_oauth2/callback. Put GOOGLE_CLIENT_ID and
+GOOGLE_CLIENT_SECRET in config/application.yml. Everything else works without it.
+
 == Stylesheets and scripts
 
 All styles are in app/assets/stylesheets/site.css, plain CSS with no build step.
@@ -42,8 +46,12 @@ jQuery and jQuery UI are vendored in vendor/assets/javascripts.
 
 == Production
 
-Set SECRET_KEY_BASE in the environment, then run bin/rails assets:precompile and
-restart Puma after each deploy.
+Settings come from the environment or config/application.yml, which git ignores. Never commit them.
+  SECRET_KEY_BASE                              signs the login cookies
+  GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET       the Google login
+  RECAPTCHA_PUBLIC_KEY, RECAPTCHA_PRIVATE_KEY  the check on the create form
+
+Run bin/rails assets:precompile and restart Puma after each deploy.
 
 Optional features are off until switched on in the environment. Restart the app after a change.
   RESTORE_STICKIES=true   a board's owner can see and restore its deleted stickies

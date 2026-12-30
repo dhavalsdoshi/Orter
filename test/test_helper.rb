@@ -1,6 +1,9 @@
 ENV["RAILS_ENV"] = "test"
 ENV["RECAPTCHA_PUBLIC_KEY"] ||= "test-site-key"
 ENV["RECAPTCHA_PRIVATE_KEY"] ||= "test-secret-key"
+# Stand-ins: tests never reach Google.
+ENV['GOOGLE_CLIENT_ID'] ||= 'test-id'
+ENV['GOOGLE_CLIENT_SECRET'] ||= 'test-secret'
 require File.expand_path('../../config/environment', __FILE__)
 require 'rails/test_help'
 
