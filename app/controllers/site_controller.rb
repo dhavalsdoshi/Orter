@@ -5,6 +5,10 @@ class SiteController < ApplicationController
     render :tnc
   end
 
+  def privacy
+    render :privacy
+  end
+
   def developers
     render :developers
   end

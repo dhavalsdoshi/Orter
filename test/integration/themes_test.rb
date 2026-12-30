@@ -1,7 +1,7 @@
 require File.dirname(__FILE__) + '/../test_helper'
 
 class ThemesTest < ActionDispatch::IntegrationTest
-  PAGES = ["/", "/page/faq", "/terms", "/developers.html"]
+  PAGES = ["/", "/page/faq", "/terms", "/privacy", "/developers.html"]
 
   def pages
     PAGES + ["/for/Sprint%2012/#{retros(:one).id}"]

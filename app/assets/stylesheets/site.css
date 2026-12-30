@@ -604,6 +604,9 @@ body.board .logoMark { height: 25px; }
 .legal > *:not(h1) { max-width: 72ch; }
 .legal p { margin: 0 0 14px; }
 .legal b { color: var(--ink); }
+.legal h2 { margin: 40px 0 10px; color: var(--ink); font-size: 24px; font-weight: 750; letter-spacing: -0.02em; }
+.legal ul { margin: 0 0 14px; padding-left: 1.2em; }
+.legal li { margin-bottom: 8px; }
 
 .contributors h2 {
   margin: 56px 0 28px; padding-top: 32px; border-top: 3px solid var(--ink);

@@ -12,6 +12,15 @@ class BoardsTest < ActionDispatch::IntegrationTest
     assert_select ".count", /2\s+Ideaz on\s+2\s+Boardz/
   end
 
+  # Google asks for this link on the home page before it shows our name and logo at login.
+  def test_the_home_page_links_to_the_privacy_policy
+    get "/"
+    assert_select ".siteFooter a[href='/privacy']", "Privacy Policy"
+    get "/privacy"
+    assert_response :success
+    assert_select "h1", "Privacy Policy"
+  end
+
   def test_create_from_the_form
     assert_difference("Retro.count", 1) { post "/retros", :params => BOARD }
     board = Retro.order(:id).last
@@ -142,7 +151,7 @@ class BoardsTest < ActionDispatch::IntegrationTest
   end
 
   def test_static_pages
-    ["/page/faq", "/page/androidFaq", "/terms"].each do |path|
+    ["/page/faq", "/page/androidFaq", "/terms", "/privacy"].each do |path|
       get path
       assert_response :success, path
     end

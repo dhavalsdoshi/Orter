@@ -33,6 +33,7 @@ Rails.application.routes.draw do
     post 'remove_from_my_board', on: :member
   end
   get '/terms' => "site#tnc"
+  get '/privacy' => 'site#privacy'
   # The page links its stylesheet and pictures through the asset pipeline, so it
   # gets their fingerprinted file names. A static file in public/ cannot.
   get '/developers' => 'site#developers', :defaults => {:format => 'html'}
