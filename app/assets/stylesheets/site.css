@@ -17,6 +17,13 @@
   --lilac: #CDB9F0;
   --aqua: #9FDDD2;
   --danger: #B42318;
+  --danger-soft: #FBE4E1;
+  --copy: #3D4660;
+  --hint: #A3ABBC;
+  --ink-hover: #2A3557;
+  --link-hover: #B8430B;
+  --tip: #FDF2CD;
+  --overlay: rgba(23, 32, 58, 0.55);
   --font: Archivo, "Helvetica Neue", Arial, sans-serif;
   --wrap: 1312px;
   --gutter: clamp(20px, 4.5vw, 64px);
@@ -38,7 +45,7 @@ body {
 img { max-width: 100%; }
 
 a { color: var(--ink); text-underline-offset: 3px; }
-a:hover { color: #B8430B; }
+a:hover { color: var(--link-hover); }
 
 h1, h2, h3, h4 { margin: 0; line-height: 1.15; letter-spacing: -0.02em; }
 
@@ -65,7 +72,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 }
 .button:hover, button.login:hover { background: var(--panel); color: var(--ink); }
 .button.primary, .formContainer input[type=submit] { background: var(--ink); color: var(--paper); }
-.button.primary:hover, .formContainer input[type=submit]:hover { background: #2A3557; color: var(--paper); }
+.button.primary:hover, .formContainer input[type=submit]:hover { background: var(--ink-hover); color: var(--paper); }
 
 /* Logo */
 
@@ -116,7 +123,13 @@ button, input, select, textarea { font: inherit; color: inherit; }
   flex: none; width: 40px; height: 40px; display: grid; place-items: center;
   border: 0; border-radius: 4px; background: transparent; color: var(--muted); cursor: pointer; font-size: 20px; line-height: 1;
 }
-.removeBoardFromFav:hover { background: #FBE4E1; color: var(--danger); }
+.removeBoardFromFav:hover { background: var(--danger-soft); color: var(--danger); }
+
+/* The button that switches between the light and dusk themes. It names the one it switches to. */
+.themeSwitch { gap: 8px; border: 0; background: transparent; font-weight: 600; }
+.themeSwitch svg { flex: none; }
+[data-theme=dusk] .themeSwitch .toDusk, html:not([data-theme]) .themeSwitch .toLight { display: none; }
+.themeSwitch .toDusk, .themeSwitch .toLight { display: inline-flex; align-items: center; gap: 8px; }
 
 /* Footer */
 
@@ -129,6 +142,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .siteFooter .logoMark { height: 24px; color: var(--paper); --logo-note: #FF8A4F; }
 .footerLinks { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 0; padding: 0; list-style: none; }
 .footerLinks a { display: inline-block; padding: 6px 0; }
+
+.lookShot.onlyDusk { display: none; }
 
 /* Home page: one column on the yellow band, the create card attached to its foot */
 
@@ -157,7 +172,7 @@ body.home button.login:hover { background: transparent; text-decoration: underli
   display: inline-flex; align-items: center; min-height: 60px; padding: 0 28px; border-radius: 4px;
   background: var(--ink); color: var(--paper); font-size: 19px; font-weight: 700; text-decoration: none;
 }
-.heroCreate:hover { background: #2A3557; color: var(--paper); }
+.heroCreate:hover { background: var(--ink-hover); color: var(--paper); }
 .testDrive { margin: 0; }
 .testDrive strong { font-weight: 700; }
 .testDrive a { font-weight: 800; }
@@ -176,7 +191,7 @@ body.home .siteFooter { margin-top: 0; }
 .createCard { background: var(--paper); border-radius: 6px; padding: clamp(20px, 2.8vw, 40px) clamp(20px, 2.8vw, 40px) 48px; scroll-margin-top: 24px; }
 .createCard h2 { font-size: clamp(28px, 2.8vw, 40px); line-height: 1.05; font-weight: 800; font-stretch: 108%; letter-spacing: -0.03em; }
 .createCard h4.error {
-  margin: 14px 0 0; padding: 12px 14px; border-radius: 4px; background: #FBE4E1; color: var(--danger);
+  margin: 14px 0 0; padding: 12px 14px; border-radius: 4px; background: var(--danger-soft); color: var(--danger);
   font-size: 16px; font-weight: 700; letter-spacing: 0;
 }
 .formContainer form { display: grid; gap: 28px; margin-top: 20px; }
@@ -189,7 +204,7 @@ body.home .siteFooter { margin-top: 0; }
   background: transparent; font-size: 21px; font-weight: 600; letter-spacing: -0.01em;
 }
 .formContainer input[type=text]:focus { border-bottom-color: var(--ink); outline: none; }
-.formContainer input[type=text]::placeholder { color: #A3ABBC; opacity: 1; }
+.formContainer input[type=text]::placeholder { color: var(--hint); opacity: 1; }
 .formContainer #name { border-bottom-color: var(--ink); font-size: clamp(28px, 3.4vw, 48px); line-height: 1.15; font-weight: 700; letter-spacing: -0.025em; }
 .formContainer input.invalid { border-bottom-color: var(--danger) !important; }
 .formContainer .fieldLabel { font-size: 16px; font-weight: 600; color: var(--muted); }
@@ -234,7 +249,7 @@ body.home .siteFooter { margin-top: 0; }
   flex: 1 0 200px; max-width: 320px; min-height: 64px; padding: 0 28px; border: 0; border-radius: 4px;
   background: var(--ink); color: var(--paper); font-size: 19px; font-weight: 700; cursor: pointer;
 }
-.formContainer input[type=submit]:hover { background: #2A3557; }
+.formContainer input[type=submit]:hover { background: var(--ink-hover); }
 
 /* The message under a field that needs fixing */
 .fieldError { color: var(--danger); font-size: 14px; font-weight: 600; line-height: 1.3; }
@@ -245,7 +260,7 @@ body.home .siteFooter { margin-top: 0; }
 .facts { border-top: 3px solid var(--ink); padding: 40px 0 16px; }
 .facts dl { margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 36px 40px; }
 .facts dt { font-size: 20px; font-weight: 700; letter-spacing: -0.01em; }
-.facts dd { margin: 6px 0 0; max-width: 38ch; color: #3D4660; }
+.facts dd { margin: 6px 0 0; max-width: 38ch; color: var(--copy); }
 .facts .count dt { font-weight: 500; }
 .facts .count b { font-weight: 800; font-variant-numeric: tabular-nums; }
 .whyList { margin: 0; padding: 0; list-style: none; }
@@ -269,7 +284,7 @@ body.board .logoMark { height: 25px; }
   min-height: 44px; border-bottom: 2px solid var(--line);
 }
 .searchBox:focus-within { border-bottom-color: var(--ink); }
-.searchBox svg { flex: none; }
+.searchBox svg { flex: none; stroke: var(--muted); }
 .searchBox input { flex: 1; min-width: 0; border: 0; padding: 0; background: transparent; font-size: 16px; outline: none; }
 .sort { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; font-size: 18px; font-weight: 600; }
 .sort label { white-space: nowrap; }
@@ -412,7 +427,7 @@ body.board .logoMark { height: 25px; }
 .ui-helper-hidden, #largeStickyDialog { display: none; }
 .ui-dialog #largeStickyDialog { display: block; }
 .ui-helper-hidden-accessible { position: absolute; left: -10000px; }
-.ui-widget-overlay { position: fixed; inset: 0; z-index: 900; background: rgba(23, 32, 58, 0.55); }
+.ui-widget-overlay { position: fixed; inset: 0; z-index: 900; background: var(--overlay); }
 .ui-dialog {
   position: absolute; z-index: 901; padding: 0; overflow: hidden; outline: 0;
   border-radius: 4px; background: var(--note, var(--sun)); box-shadow: 0 30px 60px -20px rgba(23, 32, 58, 0.6);
@@ -445,9 +460,9 @@ body.board .logoMark { height: 25px; }
   border: 2px solid var(--ink); border-radius: 4px; font-size: 16px; font-weight: 700; cursor: pointer;
 }
 .voteStickyButton { background: var(--ink); color: var(--paper); }
-.voteStickyButton:hover { background: #2A3557; }
+.voteStickyButton:hover { background: var(--ink-hover); }
 .removeStickyButton { background: transparent; color: var(--ink); }
-.removeStickyButton:hover { background: #FBE4E1; border-color: var(--danger); color: var(--danger); }
+.removeStickyButton:hover { background: var(--danger-soft); border-color: var(--danger); color: var(--danger); }
 .voteCountContainer { font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .stickyUpdated, .voteUpdated { font-size: 14px; font-weight: 600; color: var(--ink-soft); opacity: 0; transition: opacity 200ms; }
 .stickyUpdated { display: block; min-height: 20px; margin-top: 6px; }
@@ -460,7 +475,7 @@ body.board .logoMark { height: 25px; }
   box-shadow: 0 30px 60px -20px rgba(23, 32, 58, 0.6);
 }
 .confirmDialog[open] { animation: dialogIn 200ms ease-out; }
-.confirmDialog::backdrop { background: rgba(23, 32, 58, 0.55); }
+.confirmDialog::backdrop { background: var(--overlay); }
 .confirmDialog[open]::backdrop { animation: overlayIn 200ms ease-out; }
 .confirmBody { padding: 24px 24px 20px; }
 .confirmTitle { margin: 0; font-size: 24px; line-height: 1.15; font-weight: 800; font-stretch: 108%; letter-spacing: -0.02em; overflow-wrap: anywhere; }
@@ -486,11 +501,11 @@ body.board .logoMark { height: 25px; }
 .confirmCancel { background: transparent; color: var(--ink); }
 .confirmCancel:hover { background: var(--panel); }
 .confirmOk { background: var(--ink); color: var(--paper); }
-.confirmOk:hover { background: #2A3557; }
+.confirmOk:hover { background: var(--ink-hover); }
 .confirmOk.isDanger { border-color: var(--danger); background: var(--danger); }
 .confirmOk.isDanger:hover { border-color: #8F1D12; background: #8F1D12; }
 /* Asks the person who made a board without logging in to log in and own it */
-.ownBoard, .boardsClaimed { border-radius: 2px; background: #FDF2CD; color: var(--ink); font-size: 16px; line-height: 1.4; }
+.ownBoard, .boardsClaimed { border-radius: 2px; background: var(--tip); color: var(--ink); font-size: 16px; line-height: 1.4; }
 .ownBoard { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; margin-top: 16px; padding: 12px 16px; }
 .ownBoard[hidden] { display: none; }
 .ownBoard p { flex: 1 1 340px; margin: 0; }
@@ -498,7 +513,7 @@ body.board .logoMark { height: 25px; }
 .ownBoardActions form { margin: 0; }
 .ownBoardActions button { min-height: 44px; padding: 0 16px; border: 2px solid var(--ink); border-radius: 4px; font-size: 16px; font-weight: 700; cursor: pointer; }
 .ownBoardLogin { background: var(--ink); color: var(--paper); }
-.ownBoardLogin:hover { background: #2A3557; }
+.ownBoardLogin:hover { background: var(--ink-hover); }
 .ownBoardActions .ownBoardLater { border-color: transparent; background: transparent; color: var(--ink); }
 .ownBoardActions .ownBoardLater:hover { background: rgba(23, 32, 58, 0.08); }
 .boardsClaimed { margin: 16px 0 0; padding: 12px 16px; }
@@ -540,7 +555,7 @@ body.board .logoMark { height: 25px; }
 }
 .removeNewSection:hover { background: rgba(255, 255, 255, 0.45); }
 .addSectionButton {
-  width: 100%; min-height: 48px; margin: 10px 0 4px; border: 2px dashed #A3ABBC; border-radius: 2px; background: transparent;
+  width: 100%; min-height: 48px; margin: 10px 0 4px; border: 2px dashed var(--hint); border-radius: 2px; background: transparent;
   color: var(--ink); font-size: 16px; font-weight: 700; cursor: pointer;
 }
 .addSectionButton:hover { border-color: var(--ink); }
@@ -578,10 +593,10 @@ body.board .logoMark { height: 25px; }
 
 .faqList { margin: 0; border-top: 3px solid var(--ink); padding-top: 40px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 36px 40px; }
 .faqList dt { font-size: 20px; line-height: 1.3; font-weight: 700; letter-spacing: -0.01em; }
-.faqList dd { margin: 6px 0 0; max-width: 38ch; color: #3D4660; }
+.faqList dd { margin: 6px 0 0; max-width: 38ch; color: var(--copy); }
 
 .legal h1 { font-size: clamp(36px, 4.6vw, 64px); }
-.legal { color: #3D4660; }
+.legal { color: var(--copy); }
 .legal > *:not(h1) { max-width: 72ch; }
 .legal p { margin: 0 0 14px; }
 .legal b { color: var(--ink); }
@@ -644,6 +659,12 @@ body.board .logoMark { height: 25px; }
   .siteNav { position: relative; }
   .navMenu { position: static; }
   .navPanel { left: 0; right: auto; }
+  .themeSwitch .themeWord { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  body:not(.board) .headerStart { flex: 0 1 auto; }
+  body.home .siteNav { gap: 4px 20px; }
+  body.board .siteNav { gap: 4px 0; }
+  body.board .siteNav .navMenu > summary, body.board .siteNav .themeSwitch { padding: 0 9px; }
+  body.board .siteHeader .headerRow { column-gap: 8px; }
   .logoMark { height: 26px; }
   .formContainer input[type=submit] { max-width: none; }
   #sectionWrapper input[type=text] { min-height: 84px; padding: 14px 14px 36px; font-size: 20px; }
@@ -667,4 +688,78 @@ body.board .logoMark { height: 25px; }
   .ui-draggable-dragging, .sticky.touchLifting { transform: none; }
   .sticky[class*="anim-"], .voteCount.anim-vote, .ui-dialog, .ui-widget-overlay, .confirmDialog[open], .confirmDialog[open]::backdrop { animation: none !important; }
   .devNote:hover, .devNote:focus-within { transform: none; }
+}
+
+/* The Dusk theme. The page carries data-theme on <html>; without it, it is the light theme above.
+   Screen only, so a printed page is always the light one. */
+
+@media screen {
+  [data-theme=dusk] {
+    color-scheme: dark;
+    --page-ink: var(--ink); --page-danger: var(--danger);
+    --ink-hover: #FFFFFF; --link-hover: var(--sun); --copy: var(--ink-soft); --hint: var(--muted);
+    --danger-soft: rgba(255, 130, 110, 0.16); --overlay: rgba(4, 7, 16, 0.68);
+    --ink: #FFF6F0; --ink-soft: #EADFE7; --muted: #E0D2E3; --line: rgba(255, 240, 235, 0.24); --panel: rgba(255, 255, 255, 0.13); --paper: #1B1736;
+    --raised: #2C2350; --card: rgba(20, 14, 44, 0.55); --foot: rgba(18, 12, 36, 0.6); --danger: #FFB0A2; --tip: #2C2350;
+    --sun: #FFD36B; --sky: #A9D2F5; --coral: #FFB199; --leaf: #BCE3A6; --lilac: #D9C4FA; --aqua: #A6E5DA;
+    --note-ink: #1E1838; --note-soft: #40365C; --note-paper: #FFFFFF; --headline: #FFE3C2; --field: rgba(255, 255, 255, 0.1);
+    background: #1B1736;
+  }
+
+  /* The sky behind everything, which stays put while the page scrolls */
+  [data-theme=dusk] body, [data-theme=dusk] body.board { background: transparent; min-height: 100vh; }
+  [data-theme=dusk] body::before {
+    content: ""; position: fixed; inset: 0; z-index: -1;
+    background: linear-gradient(172deg, #14122E 0, #2B1E52 38%, #552A60 74%, #7A3B57 100%);
+  }
+
+  /* Notes keep dark text on their own colour, whatever the page around them does */
+  [data-theme=dusk] :is(.sticky, .ui-dialog, .confirmNote, .devNote, .deletedSticky, .removeNewSection, #sectionWrapper input[type=text], .editSection input[type=text]) {
+    --ink: var(--note-ink); --ink-soft: var(--note-soft); --paper: var(--note-paper); --ink-hover: #3A3F55; --link-hover: var(--note-ink);
+    --danger: #A81E13; --danger-soft: rgba(255, 255, 255, 0.5); --lift: rgba(0, 0, 0, 0.7);
+    color: var(--ink);
+  }
+  [data-theme=dusk] .sticky:focus-visible, [data-theme=dusk] .sticky.ui-state-highlight, [data-theme=dusk] #sectionWrapper input:focus, [data-theme=dusk] .panelFields input[type=text]:focus { outline-color: var(--page-ink); }
+  [data-theme=dusk] #sectionWrapper input.invalid, [data-theme=dusk] .panelFields input[type=text].invalid { outline-color: var(--page-danger); }
+  [data-theme=dusk] .devNote::before { background: rgba(255, 255, 255, 0.4); }
+
+  [data-theme=dusk] .siteHeader, [data-theme=dusk] body.home .siteHeader, [data-theme=dusk] .hero, [data-theme=dusk] .createBand { background: transparent; }
+  [data-theme=dusk] .createBand { border-top: 1px solid var(--line); }
+  [data-theme=dusk] .siteFooter { background: var(--foot); color: var(--ink); }
+  [data-theme=dusk] .siteFooter a, [data-theme=dusk] .siteFooter .logoMark { color: var(--ink); }
+  [data-theme=dusk] .logoMark, [data-theme=dusk] body.home .logoMark { --logo-note: #FF8A4F; }
+  [data-theme=dusk] .navPanel, [data-theme=dusk] .confirmDialog { background: var(--raised); border: 1px solid var(--line); }
+  [data-theme=dusk] .lookCard, [data-theme=dusk] .createCard { background: var(--card); }
+  [data-theme=dusk] .hero h1 { color: var(--headline); }
+  [data-theme=dusk] .testDrive a { color: var(--sun); }
+  [data-theme=dusk] .heroCreate, [data-theme=dusk] .formContainer input[type=submit] { background: var(--sun); color: var(--note-ink); }
+  [data-theme=dusk] .heroCreate:hover, [data-theme=dusk] .formContainer input[type=submit]:hover { background: #FFFFFF; color: var(--note-ink); }
+  [data-theme=dusk] .formatChip { background: transparent; }
+  [data-theme=dusk] .g-recaptcha { color-scheme: light; }
+  [data-theme=dusk] .addStickyForm { background: var(--field); }
+  [data-theme=dusk] .addStickyForm textarea { background: transparent; }
+  [data-theme=dusk] .addStickyForm textarea::placeholder, [data-theme=dusk] .searchBox input::placeholder { color: var(--muted); opacity: 1; }
+  [data-theme=dusk] .addStickyButton { color: var(--note); }
+  [data-theme=dusk] .ownBoard, [data-theme=dusk] .boardsClaimed { box-shadow: inset 4px 0 0 var(--sun); }
+  [data-theme=dusk] .ownBoardActions .ownBoardLater:hover { background: var(--panel); }
+  [data-theme=dusk] .confirmOk.isDanger, [data-theme=dusk] .confirmOk.isDanger:hover { background: #C23325; border-color: #C23325; color: #FFFFFF; }
+  [data-theme=dusk] .confirmOk.isDanger:hover { background: #A81E13; border-color: #A81E13; }
+  [data-theme=dusk] .sort select, [data-theme=dusk] .formContainer select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23EDE8E4' stroke-width='2'/%3E%3C/svg%3E");
+  }
+  [data-theme=dusk] select option { background: var(--raised); color: var(--ink); }
+
+  /* Dusk: softly lit notes with rounded corners */
+  [data-theme=dusk] :is(.sticky, .devNote, .confirmNote, .deletedSticky, .addStickyForm, #sectionWrapper input[type=text], .editSection input[type=text]) { border-radius: 8px; }
+  [data-theme=dusk] :is(.sticky, .devNote, .confirmNote, #sectionWrapper input[type=text]) {
+    background-image: linear-gradient(160deg, rgba(255, 255, 255, 0.3), transparent 55%);
+    box-shadow: 0 14px 22px -14px rgba(10, 4, 30, 0.85);
+  }
+  [data-theme=dusk] :is(.createCard, .createBand .createCard, .confirmDialog, .ui-dialog) { border-radius: 14px; }
+  [data-theme=dusk] .lookCard { border-radius: 14px 14px 0 0; }
+  [data-theme=dusk] .heroCreate { border-radius: 10px; }
+
+  /* The sample board on the home page, in the theme being used */
+  [data-theme=dusk] .lookShot:not(.onlyDusk) { display: none; }
+  [data-theme=dusk] .lookShot.onlyDusk { display: block; }
 }

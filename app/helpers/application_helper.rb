@@ -7,6 +7,14 @@ module ApplicationHelper
   DEFAULT_DESCRIPTION = "Free online sticky-note boards for retrospectives and brainstorming. " \
                         "Create a board, share the link, and your whole team adds ideas from anywhere.".freeze
 
+  # The colour of the browser's own bar on phones, in each theme.
+  THEME_COLOURS = { "light" => "#FFFFFF", "dusk" => "#14122E" }.freeze
+
+  # Light unless this browser chose Dusk (see theme.js). Sent with the page, so it never flashes light first.
+  def theme
+    cookies[:theme] == "dusk" ? "dusk" : "light"
+  end
+
   def page_title
     content_for?(:title) ? content_for(:title) : DEFAULT_TITLE
   end

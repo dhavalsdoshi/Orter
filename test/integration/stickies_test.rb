@@ -2,6 +2,7 @@ require File.dirname(__FILE__) + '/../test_helper'
 
 class StickiesTest < ActionDispatch::IntegrationTest
   setup do
+    Rails.cache.clear # a board's stickies are cached, and every test starts with the same board
     @section = sections(:went_well)
     @point = points(:pairing)
     @base = "/api/retros/#{retros(:one).id}/Sprint%2012/sections"

@@ -2,3 +2,4 @@
 //= link site.css
 //= link home.js
 //= link board.js
+//= link theme.js

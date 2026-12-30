@@ -12,6 +12,22 @@ class BoardsTest < ActionDispatch::IntegrationTest
     assert_select ".count", /2\s+Ideaz on\s+2\s+Boardz/
   end
 
+  # The theme is kept in a cookie, and every page has the button to change it.
+  def test_pages_are_light_unless_dusk_was_chosen
+    ["/", "/for/Sprint%2012/#{retros(:one).id}", "/page/faq", "/terms", "/developers.html"].each do |page|
+      [nil, "light", "x\"onload=1"].each do |other|
+        cookies["theme"] = other
+        get page
+        assert_select "html[data-theme]", 0, page
+        assert_select "button.themeSwitch", 1, page
+      end
+      cookies["theme"] = "dusk"
+      get page
+      assert_select "html[data-theme=dusk]", 1, page
+      assert_select "meta[name=theme-color][content='#14122E']"
+    end
+  end
+
   def test_create_from_the_form
     assert_difference("Retro.count", 1) { post "/retros", :params => BOARD }
     board = Retro.order(:id).last
