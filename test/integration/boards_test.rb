@@ -5,6 +5,7 @@ class BoardsTest < ActionDispatch::IntegrationTest
             :sectionname0 => "Good", :sectionname1 => "Bad" }
 
   def test_home_page
+    Rails.cache.clear # its totals are remembered
     get "/"
     assert_response :success
     assert_select "form input[name=name][pattern=?]", "^[^.]*$"
