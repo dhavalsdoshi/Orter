@@ -117,7 +117,10 @@
           </div>
           <div class="createRow">
             <div class="createChecks">
-              <%= recaptcha_tags(display: {theme: 'white'}) %>
+              <%# Google's script is added by captcha.js once someone starts on the form, so that other visitors don't load it. %>
+              <div class="captcha" data-src="<%= Recaptcha.configuration.api_server_url %>" <%= "data-needed" unless Recaptcha.skip_env?(nil) %>>
+                <%= recaptcha_tags(:script => false, :callback => "captchaTicked") %>
+              </div>
               <%= label_tag :are_terms_accepted do %>
                 By creating this board, I agree to the <br>
                 <%= link_to "Terms and Conditions.", "/terms", { target: "_blank" } %>

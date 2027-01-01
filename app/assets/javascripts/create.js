@@ -18,6 +18,10 @@ $(function () {
       firstInvalid.focus();
       return;
     }
+    if (!$C.ticked()) {
+      e.preventDefault();
+      return;
+    }
     $a.trackEvent('board', 'create');
     $a.trackEvent('board', 'template', $('#NumberOfSections option:selected').text().trim());
   });
@@ -92,6 +96,7 @@ $(function () {
     var draft = JSON.parse(window.sessionStorage.getItem(DRAFT));
     window.sessionStorage.removeItem(DRAFT);
     if (draft) {
+      $C.load();
       $('#NumberOfSections').prop('selectedIndex', draft.format).trigger('change');
       form.find('input[type=text]').each(function () {
         if (typeof draft.values[this.id] === 'string') { this.value = draft.values[this.id]; }
@@ -101,6 +106,7 @@ $(function () {
 
   // The form is at the foot of the page: when creating failed, bring its error into view.
   if ($('#create .error').length) {
+    $C.load();
     var card = document.getElementById('create');
     card.scrollIntoView({ block: 'start' });
     card.focus({ preventScroll: true });
