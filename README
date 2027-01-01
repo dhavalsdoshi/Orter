@@ -62,12 +62,17 @@ A board's last section can be turned into a checklist, and back, by anyone on th
 which sections are checklists and which stickies are ticked. They are separate so that the much larger sections and points
 tables need no new column. Browsers get both with the list of stickies: "done" on each one, and an X-Checklists header.
 
+== Copying a board
+
+/for/NAME/ID/copy makes a new board with the same sections, for anyone who has the address. Checklists stay checklists, and
+their unticked items can come along. Nothing links the two boards afterwards.
+
 == Production
 
 Settings come from the environment or config/application.yml, which git ignores. Never commit them.
   SECRET_KEY_BASE                              signs the login cookies
   GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET       the Google login
-  RECAPTCHA_PUBLIC_KEY, RECAPTCHA_PRIVATE_KEY  the check on the create form
+  RECAPTCHA_PUBLIC_KEY, RECAPTCHA_PRIVATE_KEY  the check on the forms that make a board
 
 Run bin/rails assets:precompile and restart Puma after each deploy.
 

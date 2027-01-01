@@ -50,6 +50,23 @@ class Retro < ActiveRecord::Base
     end
   end
 
+  # A new board with the same sections, where a checklist is a checklist again. Stickies, votes and ticks stay here,
+  # except that with_open_actions brings along what is still unticked. Takes names as typed, or raises EditError.
+  def copy(name:, description:, owner: nil, with_open_actions: false)
+    raise EditError, TOO_MANY_SECTIONS if sections.size > MAX_SECTIONS
+
+    transaction do
+      board = Retro.create!(name: board_name(tidy(name)), description: CGI.escapeHTML(description.to_s),
+                            terms_version_accepted: "v1", created_by: owner, users: [owner].compact)
+      sections.includes(:checklist).order(:id).each do |section|
+        copied = board.sections.create!(name: section.name)
+        copied.show_as_checklist(true) if section.checklist?
+        copied.add_stickies(section.open_items.order(:id).pluck(:message)) if with_open_actions
+      end
+      board
+    end
+  end
+
   # The sections that are checklists.
   def checklist_ids
     Checklist.where(:section_id => section_ids).pluck(:section_id).sort
@@ -68,11 +85,17 @@ class Retro < ActiveRecord::Base
 
   def rename(new_name)
     return if same?(name, new_name)
-    raise EditError, "A board needs a name." if new_name.empty?
-    raise EditError, "A board's name can't contain a dot (.)." if new_name.include?(".")
 
+    new_name = board_name(new_name)
     former_names.find_or_create_by!(name: name) if name.present?
-    update!(name: stored(new_name, "board's name"))
+    update!(name: new_name)
+  end
+
+  def board_name(title)
+    raise EditError, "A board needs a name." if title.empty?
+    raise EditError, "A board's name can't contain a dot (.)." if title.include?(".")
+
+    stored(title, "board's name")
   end
 
   def section_title(title)

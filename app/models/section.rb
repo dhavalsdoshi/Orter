@@ -13,9 +13,19 @@ class Section < ActiveRecord::Base
     id == retro.sections.maximum(:id)
   end
 
+  # What is left to do on a checklist. Plain stickies are neither open nor done.
+  def open_items
+    checklist? ? points.where.missing(:completion) : points.none
+  end
+
   # Anyone on the board can do this, and two people may do it at once.
   def show_as_checklist(on)
     on ? Checklist.create_or_find_by!(:section_id => id) : Checklist.where(:section_id => id).delete_all
     association(:checklist).reset
+  end
+
+  # Adds many at once, in order. The messages are as stored: already escaped.
+  def add_stickies(messages)
+    messages.each_slice(500) { |some| points.insert_all!(some.map { |message| { :message => message } }) }
   end
 end
