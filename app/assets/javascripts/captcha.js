@@ -1,5 +1,5 @@
-// The "I'm not a robot" check on the create form. Google's script is asked for only when someone starts on the form.
-var $C = (function () {
+// The "I'm not a robot" check on the forms that make a board. Google's script is asked for only when someone starts on the form.
+var $R = (function () {
   var box = document.querySelector('.captcha');
   // Without data-needed the server doesn't ask for a tick, as in development and tests.
   var form = box && box.hasAttribute('data-needed') && box.closest('form');

@@ -607,12 +607,13 @@ body:not(.isLocked) .unlockBoardForm { display: none; }
 
 /* The "Edit board" window, for the board's creator */
 .ownerTools { display: flex; flex-wrap: wrap; gap: 8px; }
-.editBoardButton, .deletedStickiesButton {
+.editBoardButton, .deletedStickiesButton, .copyBoardLink {
   display: inline-flex; align-items: center; gap: 6px; min-height: 34px; margin: -6px 0; padding: 0 12px;
   border: 2px solid var(--line); border-radius: 4px; background: transparent; color: var(--ink);
   font-size: 15px; font-weight: 700; white-space: nowrap; cursor: pointer;
 }
-.editBoardButton:hover, .deletedStickiesButton:hover { border-color: var(--ink); }
+.copyBoardLink { text-decoration: none; }
+.editBoardButton:hover, .deletedStickiesButton:hover, .copyBoardLink:hover { border-color: var(--ink); }
 .boardAlert { margin-top: 16px; margin-bottom: 0; color: var(--danger); font-weight: 600; }
 .panelDialog { width: min(520px, calc(100vw - 24px)); overflow: hidden; }
 /* The fields scroll while the title and the buttons stay in view */
@@ -667,6 +668,20 @@ body:not(.isLocked) .unlockBoardForm { display: none; }
   .confirmJoiner { align-self: center; line-height: 1; }
   .confirmActions button { flex: 1 1 0; }
 }
+
+/* The page that copies a board */
+.copyPage h1 { margin-bottom: 20px; }
+.copyPage .copyIntro { max-width: 60ch; margin: 0; font-size: 19px; line-height: 1.45; overflow-wrap: anywhere; }
+.copySections { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0 0; padding: 0; list-style: none; }
+.copySections li { max-width: 100%; padding: 8px 14px; border-radius: 2px; background: var(--note); color: var(--note-ink, var(--ink)); font-size: 16px; font-weight: 600; overflow-wrap: anywhere; }
+.copyPage .formContainer { margin-top: 36px; max-width: 860px; }
+.copyPage .formContainer #name { font-size: clamp(24px, 2.6vw, 34px); }
+.copyError { margin: 24px 0 0; padding: 12px 14px; border-radius: 4px; background: var(--danger-soft); color: var(--danger); font-weight: 700; }
+.formContainer .copyActions { display: flex; align-items: flex-start; gap: 12px; padding: 4px 0; color: var(--ink); font-size: 19px; line-height: 1.3; cursor: pointer; }
+.copyActions input { flex: none; width: 24px; height: 24px; margin: 0; accent-color: var(--ink); }
+.copyActions small { display: block; margin-top: 2px; color: var(--muted); font-size: 16px; font-weight: 500; }
+.copyHint { margin: 0; color: var(--muted); font-weight: 500; }
+.formContainer input[type=submit]:disabled { opacity: 0.7; cursor: default; }
 
 /* Plain pages: FAQ, terms, contributors. Same wide headings and rules as the home page. */
 
@@ -742,7 +757,7 @@ body:not(.isLocked) .unlockBoardForm { display: none; }
   body.board .headerStart { display: contents; }
   body.board .boardTitleRow { order: 3; flex-basis: 100%; }
   body.board .logoMark { height: 21px; }
-  .editBoardButton, .deletedStickiesButton { min-height: 40px; margin: 6px 0 0; }
+  .editBoardButton, .deletedStickiesButton, .copyBoardLink { min-height: 40px; margin: 6px 0 0; }
   body.board button.login { padding: 0 14px; }
   .ownerTools { display: contents; }
   .ownerTools form button { min-height: 40px; margin: 6px 0 0; }

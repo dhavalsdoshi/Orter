@@ -1,0 +1,56 @@
+<% source_name = CGI.unescapeHTML(@source.name.to_s) %>
+<% source_address = { :id => @source.id, :name => @source.name } %>
+<% content_for :title, "IdeaBoardz - Copy #{source_name}" %>
+<% content_for :robots, "noindex, nofollow" %>
+<main class="page copyPage">
+  <h1>Copy this board</h1>
+  <p class="copyIntro">You get a new, separate board with the same sections as <%= link_to source_name, retro_for_path(source_address) %>. Its stickies and votes stay where they are.</p>
+  <ul class="copySections" aria-label="Sections">
+    <% @sections.each_with_index do |section, index| %>
+      <li class="<%= get_sticky_color(index) %>"><%= CGI.unescapeHTML(section.name.to_s) %></li>
+    <% end %>
+  </ul>
+  <% if @error %>
+    <p class="copyError" role="alert"><%= @error %></p>
+  <% end %>
+  <div class="formContainer">
+    <%= form_tag copy_board_path(:id => @source.id, :board_name => @source.name), :class => "copyForm", :novalidate => "" do %>
+      <div class="nameRow">
+        <div class="field nameField">
+          <%= label_tag(:name, "Name *") %>
+          <%= text_field_tag(:name, @name, :required => "required", :pattern => "[^.]*", "data-message" => "Please provide name without . character", :autocomplete => "off") %>
+        </div>
+        <div class="field">
+          <%= label_tag(:description, "Description") %>
+          <%= text_field_tag(:description, @description, :placeholder => "What is this board for?", :autocomplete => "off") %>
+        </div>
+      </div>
+      <% if @open_actions.positive? %>
+        <label class="copyActions">
+          <%= check_box_tag(:with_open_actions, "1", @with_open_actions) %>
+          <span>Bring <%= pluralize(@open_actions, "open action") %> along <small>Ticked ones stay behind.</small></span>
+        </label>
+      <% elsif @sections.any?(&:checklist?) %>
+        <p class="copyHint">Every action on the checklist is ticked, so there are none to bring along.</p>
+      <% elsif @sections.any? %>
+        <p class="copyHint">To bring open actions along, first <%= link_to "go back to the board", retro_for_path(source_address) %> and make its last section a checklist.</p>
+      <% end %>
+      <div class="createRow">
+        <div class="createChecks">
+          <div class="captcha" data-src="<%= Recaptcha.configuration.api_server_url %>" <%= "data-needed" unless Recaptcha.skip_env?(nil) %>>
+            <%= recaptcha_tags(:script => false, :callback => "captchaTicked") %>
+          </div>
+          <label for="are_terms_accepted">
+            By creating this board, I agree to the
+            <%= link_to "Terms and Conditions.", "/terms", { target: "_blank" } %>
+          </label>
+        </div>
+        <%= submit_tag("Create copy", :data => { :disable_with => false }) %>
+      </div>
+    <% end %>
+  </div>
+</main>
+
+<% content_for :scripts do %>
+  <%= javascript_include_tag "copy" %>
+<% end %>

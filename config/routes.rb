@@ -10,6 +10,8 @@ Rails.application.routes.draw do
 
   get 'for/:name/:id(.:format)'=>'retros#show', :as => 'retro_for'
   patch 'for/:name/:id' => 'retros#update'
+  get 'for/:board_name/:id/copy' => 'copies#new', :as => 'copy_board'
+  post 'for/:board_name/:id/copy' => 'copies#create'
   get 'for/:name/:id/deleted' => 'deleted_points#index', :as => 'deleted_points'
   post 'for/:name/:id/deleted/:point_id/restore' => 'deleted_points#restore', :as => 'restore_deleted_point'
   delete 'for/:name/:id' => 'retros#destroy'
