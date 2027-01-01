@@ -16,6 +16,11 @@ Section.prototype.addSticky = function (stickyText, boardId, boardName) {
     type: "POST",
     success: function (result) {
       thisSection.attachSticky(result, 'peel');
+    },
+    error: function (request) {
+      // The board has just been locked: give the text back, so that it isn't lost.
+      var box = thisSection.getDom().find('.addStickyForm textarea');
+      if (request.status === 423 && !box.val()) { box.val(stickyText); }
     }
   });
 };
@@ -37,7 +42,7 @@ Section.prototype.setupEvents = function () {
   var textInputArea = addStickyForm.find('textarea');
 
   var addStickyTo = function (stickyText, boardId, boardName) {
-    if (stickyText.length > 0) {
+    if (stickyText.length > 0 && !$B.isLocked()) {
       $('.stickyText').val("");
       thisSection.addSticky(stickyText, boardId, boardName);
     }
@@ -169,6 +174,7 @@ var Ideaboardz = function () {
 
   var refreshIn = function (wait) {
     clearTimeout(timer);
+    if (deleted) { return; }
     timer = setTimeout(that.refreshSections, wait);
   };
 
@@ -184,13 +190,15 @@ var Ideaboardz = function () {
     refreshIn(Math.random() * EVERY); // spread out, as a restart of the server stops them all at once
   }).on('live:change', function (e, change) {
     changesSeen++;
-    var id = change.section ? 'section' + change.section.id : change.saved ? change.saved.id : change.removed;
+    var id = change.board ? 'board' : change.section ? 'section' + change.section.id : change.saved ? change.saved.id : change.removed;
     if (latest[id] && change.turn < latest[id].turn) { return; } // an older message that arrived late
     latest[id] = change;
     show(change, change.isOwn);
     tidyUp();
   }).on('checklist:saving', function () {
     changesSeen++;
+  }).on('board:refused', function () {
+    refreshIn(500); // the page may show a change that was not saved; a sticky it deleted has left by then
   }).on('ajaxComplete', function (e, request, settings) {
     // This tab has just shown its own change from what it knew before. Others may have changed the sticky since.
     if (!live || settings.type === 'GET') { return; }
@@ -199,11 +207,23 @@ var Ideaboardz = function () {
   });
 
   var show = function (change, isOwn) {
+    if (change.board) {
+      if (change.board.deleted) { showDeleted(); } else { $B.setLocked(change.board.locked); }
+      return;
+    }
     if (change.section) {
       $K.show('#section' + change.section.id, change.section.checklist);
       return;
     }
     if (change.saved) { showSaved(change.saved, isOwn); } else { removeSticky(change.removed); }
+  };
+
+  var deleted = false;
+  var showDeleted = function () {
+    deleted = true;
+    request++; // an answer still on its way is too late
+    clearTimeout(timer);
+    $B.showDeleted();
   };
 
   var stickyOnBoard = function (id) {
@@ -257,11 +277,14 @@ var Ideaboardz = function () {
           if (changesSeen === seenBefore) { latest = {}; }
           var checklists = response.getResponseHeader('X-Checklists');
           if (checklists !== null) { $K.showAll(checklists.split(',')); }
+          var locked = response.getResponseHeader('X-Board-Locked');
+          if (locked !== null) { $B.setLocked(locked === 'true'); }
           displaySectionPoints(data);
           refreshIn(live ? EVERY_WHILE_LIVE : EVERY);
         },
-        error: function () {
-          if (thisRequest === request) { refreshIn(15000); }
+        error: function (response) {
+          if (thisRequest !== request) { return; }
+          if (response.status === 404) { showDeleted(); } else { refreshIn(15000); }
         },
         timeout: 9000
       });

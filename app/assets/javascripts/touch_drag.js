@@ -46,7 +46,7 @@
     stop();
     if (e.touches.length !== 1) { return; }
     var sticky = e.target.closest && e.target.closest('.points .sticky');
-    if (!sticky || e.target.closest('.stickyDone')) { return; }
+    if (!sticky || e.target.closest('.stickyDone') || $B.isLocked()) { return; }
     var touch = e.touches[0];
     drag = { sticky: sticky, startX: touch.clientX, startY: touch.clientY, touch: touch, dragging: false };
     drag.timer = setTimeout(function () {

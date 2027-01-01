@@ -3,8 +3,8 @@
   <%= form_with :url => retro_for_path(:id => retro.id, :name => retro.name), :method => :patch, :class => "panelBody", :html => { :novalidate => true } do %>
     <h2 id="editBoardTitle" class="confirmTitle">Edit board</h2>
     <div class="panelFields">
-      <% if flash[:error].present? %>
-        <p class="editError" role="alert"><%= flash[:error] %></p>
+      <% if error.present? %>
+        <p class="editError" role="alert"><%= error %></p>
       <% end %>
       <label for="boardName">Name</label>
       <input type="text" id="boardName" name="board[name]" value="<%= board_name %>" maxlength="200" required pattern="[^.]*" data-message="Please provide name without . character" autocomplete="off">

@@ -14,8 +14,12 @@
               <% boards = @user.retros.select(&:name) %>
               <% boards.each do |retro| %>
                 <li>
-                  <%= link_to CGI.unescapeHTML(retro.name), retro_for_path(:name => retro.name, :id => retro.id), :class => "redirectToBoard" %>
-                  <button type="button" class="removeBoardFromFav" data-board-name="<%= retro.name %>" data-board-id="<%= retro.id %>" aria-label="Remove <%= CGI.unescapeHTML(retro.name) %> from My Boardz" title="Remove from My Boardz">&times;</button>
+                  <% owned = retro.editable_by?(@user) %>
+                  <%= link_to retro_for_path(:name => retro.name, :id => retro.id), :class => "redirectToBoard" do %>
+                    <span><%= CGI.unescapeHTML(retro.name) %></span>
+                    <%= render "shared/owner_badge" if owned %>
+                  <% end %>
+                  <button type="button" class="removeBoardFromFav" data-board-name="<%= retro.name %>" data-board-id="<%= retro.id %>"<%= " data-owned" if owned %> aria-label="Remove <%= CGI.unescapeHTML(retro.name) %> from My Boardz" title="Remove from My Boardz">&times;</button>
                 </li>
               <% end %>
               <% if boards.empty? %>

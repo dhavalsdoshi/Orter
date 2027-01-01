@@ -3,6 +3,9 @@ class DeletedPointsController < ApplicationController
   PER_PAGE = 50
 
   before_action :require_feature, :find_own_board
+  around_action :only => :restore do |_, change|
+    while_unlocked(@retrospective, &change)
+  end
 
   # A page of the list, newest first. shown is how many the window already has.
   def index

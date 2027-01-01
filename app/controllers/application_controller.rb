@@ -13,17 +13,32 @@ class ApplicationController < ActionController::Base
 
   private
 
+  # For the actions that change a board's stickies. The whole action runs while the board can't be locked or deleted.
+  def while_unlocked(board, &change)
+    board.while_unlocked(&change)
+  rescue Retro::Locked
+    render :json => { :error => Retro::LOCKED }, :status => :locked
+  end
+
   # After a change to a board's stickies: the next browser to ask gets the new list, and those with a live
-  # connection are told.
+  # connection are told. Both wait until the change is really saved, or they would pass on the board as it was.
   def stickies_changed(board, *point_ids)
-    board.clear_points_cache
-    board_changes_by_this_request(board).tell(*point_ids)
+    once_saved do
+      board.clear_points_cache
+      board_changes_by_this_request(board).tell(*point_ids)
+    end
   end
 
   # The same, after a section becomes a checklist or goes back to stickies.
   def checklist_changed(board, section)
-    board.clear_points_cache
-    board_changes_by_this_request(board).tell_checklist(section.id)
+    once_saved do
+      board.clear_points_cache
+      board_changes_by_this_request(board).tell_checklist(section.id)
+    end
+  end
+
+  def once_saved(&block)
+    ActiveRecord.after_all_transactions_commit(&block)
   end
 
   def board_changes_by_this_request(board)

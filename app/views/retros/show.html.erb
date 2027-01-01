@@ -1,7 +1,8 @@
 <% board_name = CGI.unescapeHTML(@retrospective.name.to_s) %>
 <% board_description = CGI.unescapeHTML(@retrospective.description.to_s) %>
 <% content_for :title, "IdeaBoardz - #{board_name}" %>
-<% content_for :body_class, "board" %>
+<% locked = @retrospective.locked? %>
+<% content_for :body_class, locked ? "board isLocked" : "board" %>
 <% content_for :no_footer, true %>
 <% content_for :robots, "noindex, nofollow" if @retrospective.id > 2 %>
 <% content_for :description, board_description.presence || "A shared IdeaBoardz board. Open it to add sticky notes, vote and discuss with your team." %>
@@ -19,23 +20,27 @@
     <% end %>
     <%= render "collaborators" if show_collaborators? %>
     <% if @can_edit %>
-      <div class="ownerTools">
-        <button type="button" class="editBoardButton" aria-haspopup="dialog">
-          <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M4 20l1-5L16 4l4 4L9 19z"></path></svg>
-          Edit board
-        </button>
-        <% if restore_stickies? %>
-          <button type="button" class="deletedStickiesButton" aria-haspopup="dialog">
-            <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v5h5M4.6 9A8 8 0 1 1 4 13"></path></svg>
-            Deleted stickies
-          </button>
-        <% end %>
-      </div>
+      <%= render "owner_tools", :retro => @retrospective, :board_name => board_name %>
     <% end %>
   </div>
 <% end %>
 
-<% if flash[:error].present? && !@can_edit %>
+<div class="boardWrap lockNotice" role="status">
+  <p>
+    <% if @can_edit %>
+      <strong>You locked this board.</strong> Anyone with the link can read and export it. Nobody can change it, including you, until you unlock it.
+    <% else %>
+      <strong>This board is locked.</strong> You can read and export it. Nobody can change it until its owner unlocks it.
+    <% end %>
+  </p>
+</div>
+<div class="boardWrap boardDeletedNotice" role="alert" tabindex="-1" hidden>
+  <h2>This board has been deleted</h2>
+  <p>It was removed for everyone, with all its stickies. <a href="/">Create a new board</a></p>
+</div>
+
+<%# The edit window shows why an edit was refused, and a locked board can't be edited. %>
+<% if flash[:error].present? && (!@can_edit || locked) %>
   <p class="boardWrap boardAlert" role="alert"><%= flash[:error] %></p>
 <% end %>
 
@@ -112,7 +117,7 @@
   </div>
 </div>
 
-<%= render "edit_board", :retro => @retrospective, :board_name => board_name if @can_edit %>
+<%= render "edit_board", :retro => @retrospective, :board_name => board_name, :error => (flash[:error] unless locked) if @can_edit %>
 <%= render "deleted_stickies", :retro => @retrospective if @can_edit && restore_stickies? %>
 
 <% content_for :scripts do %>

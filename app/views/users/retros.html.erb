@@ -2,9 +2,12 @@
 <% content_for :robots, "noindex, nofollow" %>
 <main class="page">
   <h1>My Boardz</h1>
+  <% if flash[:board_deleted] %>
+    <p class="boardsClaimed" role="status">“<%= CGI.unescapeHTML(flash[:board_deleted]) %>” has been deleted.</p>
+  <% end %>
   <ul>
-    <% @retros.each do |retro| %>
-      <li><%= link_to CGI.unescapeHTML(retro.name.to_s), retro_for_path(:name => retro.name, :id => retro.id) %></li>
+    <% @retros.select(&:name).each do |retro| %>
+      <li><%= link_to CGI.unescapeHTML(retro.name.to_s), retro_for_path(:name => retro.name, :id => retro.id) %> <%= render "shared/owner_badge" if retro.editable_by?(@user) %></li>
     <% end %>
   </ul>
 </main>

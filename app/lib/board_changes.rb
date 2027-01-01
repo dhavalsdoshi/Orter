@@ -1,5 +1,6 @@
 # Sends a board's changes to everyone who has it open, over their live connections. Each message is one sticky
-# as it is now, the id of one that has gone, or whether a section is a checklist. Browsers without a live connection go on asking for changes.
+# as it is now, the id of one that has gone, whether a section is a checklist, or whether the board is locked or
+# deleted. Browsers without a live connection go on asking for changes.
 class BoardChanges
   def self.on?
     Rails.configuration.x.live_updates
@@ -25,6 +26,14 @@ class BoardChanges
 
   def tell_checklist(section_id)
     send_each([section_id]) { |id| { section: { id: id, checklist: Checklist.uncached { Checklist.exists?(section_id: id) } } } }
+  end
+
+  def tell_locked
+    send_each([@board_id]) { |id| { board: { locked: BoardLock.uncached { BoardLock.exists?(retro_id: id) } } } }
+  end
+
+  def tell_deleted
+    send_each([@board_id]) { { board: { deleted: true } } }
   end
 
   def latest_turn

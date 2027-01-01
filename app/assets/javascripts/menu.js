@@ -4,11 +4,12 @@
 $(document).on('click', '.removeBoardFromFav', function () {
   var boardName = this.getAttribute('data-board-name'),
       boardId = this.getAttribute('data-board-id'),
+      isOwned = this.hasAttribute('data-owned'),
       element = this;
   $a.trackEvent('board', 'remove_from_list');
   $C.confirm({
     title: 'Remove “' + boardName + '” from My Boardz?',
-    message: 'Only your list changes: the board and its stickies stay as they are.',
+    message: 'Only your list changes: the board and its stickies stay as they are.' + (isOwned ? ' You still own it.' : ''),
     confirmText: 'Remove',
     onConfirm: function () { removeFromMyBoardz(boardId, element); }
   });

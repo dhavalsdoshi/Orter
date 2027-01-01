@@ -47,7 +47,7 @@ class DeletedStickiesTest < ActionDispatch::IntegrationTest
     get "/signout"
     ["/", "/page/faq"].each do |page|
       get page
-      assert_match(/add sections later/, response.body)
+      assert_match(/add sections, lock (it|them) or delete \1 later/, response.body)
       assert_no_match(/restore/i, response.body)
     end
   end
@@ -55,7 +55,7 @@ class DeletedStickiesTest < ActionDispatch::IntegrationTest
   def test_the_prompts_mention_restoring_while_it_is_on
     ["/", "/page/faq"].each do |page|
       get page
-      assert_match(/add sections and restore deleted stickies later/, response.body)
+      assert_match(/add sections, restore deleted stickies, lock (it|them) or delete \1 later/, response.body)
     end
   end
 

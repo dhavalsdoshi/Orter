@@ -4,7 +4,7 @@
   <p class="boardsClaimed" role="status">
     <% if @can_edit %>
       <strong>You now own this board<%= " and #{pluralize(count - 1, 'other')} you made in this browser" if count > 1 %>.</strong>
-      Use Edit board to rename it or add sections.
+      Use the buttons beside its name to edit, lock or delete it.
     <% else %>
       <strong>You now own the <%= count == 1 ? "board" : "#{count} boards" %> you made in this browser.</strong>
       You'll find <%= count == 1 ? "it" : "them" %> under My Boardz.

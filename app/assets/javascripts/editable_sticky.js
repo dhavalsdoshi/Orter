@@ -42,7 +42,7 @@ EditableSticky.prototype.edit_message = function (value) {
   var thisSticky = this;
   var oldmessage = this.sticky.text;
   // Closing the window blurs the text box a second time; there is nothing to save if the text is unchanged.
-  if (value === this.sticky.decodedText()) { return; }
+  if (value === this.sticky.decodedText() || $B.isLocked()) { return; }
   this.sticky.update(value);
   this.dialog.find('.stickyUpdated').text('Updating...').addClass('show');
   this.sticky.edit({ 'message': value, 'oldmessage': oldmessage }, function () {

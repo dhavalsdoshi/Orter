@@ -2,6 +2,7 @@
 # with the board's address can do both: most boards have no owner.
 class ChecklistsController < ApplicationController
   before_action :find_section
+  around_action { |_, change| while_unlocked(@board, &change) }
 
   def update
     return head :unprocessable_entity unless chosen?(:on)

@@ -55,7 +55,10 @@ Sticky.prototype.attachTo = function (sectionId, animation) {
   // Drag a sticky onto another section to move it, or onto another sticky to merge them.
   this.element.draggable({
     cancel: '.stickyDone', revert: 'invalid', scroll: false, containment: '.whiteboard', appendTo: 'body', helper: 'clone',
-    start: function () { $(this).addClass('isDragSource'); },
+    start: function () {
+      if ($B.isLocked()) { return false; }
+      $(this).addClass('isDragSource');
+    },
     stop: function () { $(this).removeClass('isDragSource'); }
   }).droppable({
     classes: { 'ui-droppable-hover': 'ui-state-highlight' },
@@ -150,7 +153,7 @@ Sticky.prototype.updateDom = function () {
   this.element.find('.stickyText').html(this.displayText());
   this.element.attr('data-content', this.text);
   this.element.attr('data-done', String(this.done));
-  this.element.find('.stickyDone input').prop('checked', this.done).attr('aria-label', 'Done: ' + this.titleText());
+  this.element.find('.stickyDone input').prop({ checked: this.done, disabled: $B.isLocked() }).attr('aria-label', 'Done: ' + this.titleText());
   this.element.attr('title', this.titleText());
   this.element.removeClass('noteXL noteL noteM noteS').addClass(Sticky.sizeFor(this.decodedText()));
   this.element.find('.count').html(votes);
@@ -221,7 +224,8 @@ Sticky.prototype.edit_vote = function (count, success) {
       $U.animate(thisSticky.element.find('.voteCount'), 'vote');
       success(result);
     },
-    error: function () {
+    error: function (request) {
+      if (request.status === 423) { return; } // the page already says that the board is locked
       alert('something went wrong. Please refresh the page');
     }
   });

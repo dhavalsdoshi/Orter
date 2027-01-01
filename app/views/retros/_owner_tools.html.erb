@@ -1,0 +1,34 @@
+<%# What only the board's owner gets, beside its name. The stylesheet shows the ones that fit whether it is locked. %>
+<% address = { :id => retro.id, :name => retro.name } %>
+<%= render "shared/owner_badge" %>
+<div class="ownerTools">
+  <button type="button" class="editBoardButton" aria-haspopup="dialog">
+    <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M4 20l1-5L16 4l4 4L9 19z"></path></svg>
+    Edit board
+  </button>
+  <% if restore_stickies? %>
+    <button type="button" class="deletedStickiesButton" aria-haspopup="dialog">
+      <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v5h5M4.6 9A8 8 0 1 1 4 13"></path></svg>
+      Deleted stickies
+    </button>
+  <% end %>
+  <%# Sent by owner_tools.js once the person has confirmed, so these do nothing without it. %>
+  <%= form_with :url => board_lock_path(address), :method => :put, :class => "lockBoardForm" do %>
+    <button type="button" class="lockBoardButton" aria-haspopup="dialog">
+      <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M5 11h14v9H5zM8 11V8a4 4 0 0 1 8 0v3"></path></svg>
+      Lock board
+    </button>
+  <% end %>
+  <%= form_with :url => board_lock_path(address), :method => :delete, :class => "unlockBoardForm" do %>
+    <button type="submit" class="unlockBoardButton">
+      <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M5 11h14v9H5zM8 11V7a4 4 0 0 1 7.6-1.7"></path></svg>
+      Unlock board
+    </button>
+  <% end %>
+  <%= form_with :url => retro_for_path(address), :method => :delete, :class => "deleteBoardForm", :data => { :board_name => board_name } do %>
+    <button type="button" class="deleteBoardButton" aria-haspopup="dialog">
+      <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"></path></svg>
+      Delete board
+    </button>
+  <% end %>
+</div>

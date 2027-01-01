@@ -56,6 +56,13 @@ To add one called "mint":
 
 bin/rails test says so if any of these is missing. Restart the app after changing the list.
 
+== Locking and deleting a board
+
+Only a board's owner can, so a board made without logging in has neither until someone owns it. While a board has a row in
+board_locks nobody can change it, its owner included. Every action that changes stickies must run inside while_unlocked
+(see ApplicationController), which answers 423 when the board is locked and waits while it is being locked or deleted.
+Retro#erase! removes a board for good. A new table with rows about a board has to be added to it; a test fails until it is.
+
 == Checklists
 
 A board's last section can be turned into a checklist, and back, by anyone on the board. The tables checklists and completions hold

@@ -45,7 +45,7 @@ module ApplicationHelper
 
   # What owning a board lets someone do, for the prompts to log in.
   def owner_can(board)
-    restore_stickies? ? "rename #{board}, add sections and restore deleted stickies" : "rename #{board} and add sections"
+    "rename #{board}, add sections, #{'restore deleted stickies, ' if restore_stickies?}lock #{board} or delete #{board}"
   end
 
   def share_image_url

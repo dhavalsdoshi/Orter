@@ -10,7 +10,14 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2027_01_01_060000) do
+ActiveRecord::Schema.define(version: 2027_01_01_120000) do
+
+  create_table "board_locks", charset: "utf8mb4", force: :cascade do |t|
+    t.bigint "retro_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["retro_id"], name: "index_board_locks_on_retro_id", unique: true
+  end
 
   create_table "checklists", charset: "utf8mb4", force: :cascade do |t|
     t.bigint "section_id", null: false

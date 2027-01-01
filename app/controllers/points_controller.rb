@@ -1,11 +1,13 @@
 class PointsController < ApplicationController
+  around_action :only_while_unlocked, :only => [:create, :update, :destroy]
 
   def index_for_retro
     respond_to do |format|
       format.json do
         board = board_as_it_is(params)
-        # Which sections are checklists goes in a header, because the list of stickies has other readers.
+        # What else the page needs goes in headers, because the list of stickies has other readers.
         response.headers["X-Checklists"] = board[:checklists].join(",")
+        response.headers["X-Board-Locked"] = (board[:locked] == true).to_s
         render :json => board[:points]
       end
     end
@@ -62,6 +64,12 @@ class PointsController < ApplicationController
 
   private
 
+  # A sticky or board that isn't there is turned down by the action itself.
+  def only_while_unlocked(&change)
+    board = action_name == "create" ? Retro.at(params[:retro_id], params[:retro_name]) : Point.find_by(:id => params[:id])&.section&.retro
+    board ? while_unlocked(board, &change) : change.call
+  end
+
   # The sticky, if it still says what the person saw, so that nobody overwrites a change they haven't seen.
   # Blank space at the ends and the kind of line break don't count: browsers change both.
   def point_still_saying(seen, id = params[:id])
@@ -89,7 +97,7 @@ class PointsController < ApplicationController
     retro_name = params[:retro_name]
     Rails.cache.fetch(Retro.points_cache_key(retro_id, retro_name), expires_in: 10.minutes) do
       board = Retro.at!(retro_id, retro_name)
-      { :points => board.points.includes(:completion).to_json(:methods => Point::SHOWN), :checklists => board.checklist_ids }
+      { :locked => board.locked?, :points => board.points.includes(:completion).to_json(:methods => Point::SHOWN), :checklists => board.checklist_ids }
     end
   end
 

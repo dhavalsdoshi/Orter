@@ -1,6 +1,7 @@
 class RetrosController < ApplicationController
   layout 'site'
   skip_forgery_protection only: :remove_from_my_board
+  before_action :find_own_board, only: [:update, :lock, :unlock, :destroy]
 
   def new
     @user = current_user
@@ -54,16 +55,31 @@ class RetrosController < ApplicationController
   end
 
 
-  # Rename the board, rename its sections and add new ones. Only its creator can.
+  # Rename the board, rename its sections and add new ones.
   def update
-    @retrospective = Retro.at!(params[:id], params[:name])
-    return refuse_edit unless @retrospective.editable_by?(current_user)
-
     @retrospective.edit(**board_changes)
     redirect_to board_address(@retrospective), :status => :see_other
   rescue Retro::EditError => error
     flash[:error] = error.message
     redirect_to board_address(@retrospective.reload), :status => :see_other
+  end
+
+  # While a board is locked nobody can change it, its owner included. It can still be read, exported and deleted.
+  def lock
+    show_as_locked(true)
+  end
+
+  def unlock
+    show_as_locked(false)
+  end
+
+  def destroy
+    names = @retrospective.known_names
+    @retrospective.erase!
+    @retrospective.clear_points_cache(names)
+    board_changes_by_this_request(@retrospective).tell_deleted
+    flash[:board_deleted] = @retrospective.name
+    redirect_to user_retros_url, :status => :see_other
   end
 
   def remove_from_my_board
@@ -88,6 +104,18 @@ class RetrosController < ApplicationController
 
   private
 
+  def find_own_board
+    @retrospective = Retro.at!(params[:id], params[:name])
+    refuse_owner_action unless @retrospective.editable_by?(current_user)
+  end
+
+  def show_as_locked(on)
+    @retrospective.show_as_locked(on)
+    @retrospective.clear_points_cache
+    board_changes_by_this_request(@retrospective).tell_locked
+    redirect_to board_address(@retrospective), :status => :see_other
+  end
+
   def board_address(retro)
     retro_for_url(:id => retro.id, :name => retro.name)
   end
@@ -104,8 +132,8 @@ class RetrosController < ApplicationController
 
   # Shows the board with the reason. A redirect would lose it: a request that arrives after logging out
   # has no session to carry a message in.
-  def refuse_edit
-    flash.now[:error] = "Only the person who created this board can edit it. If that's you, log in and try again."
+  def refuse_owner_action
+    flash.now[:error] = "Only the person who created this board can do that. If that's you, log in and try again."
     render :show, :status => :forbidden
   end
 

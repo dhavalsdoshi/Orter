@@ -12,6 +12,9 @@ Rails.application.routes.draw do
   patch 'for/:name/:id' => 'retros#update'
   get 'for/:name/:id/deleted' => 'deleted_points#index', :as => 'deleted_points'
   post 'for/:name/:id/deleted/:point_id/restore' => 'deleted_points#restore', :as => 'restore_deleted_point'
+  delete 'for/:name/:id' => 'retros#destroy'
+  put 'for/:name/:id/lock' => 'retros#lock', :as => 'board_lock'
+  delete 'for/:name/:id/lock' => 'retros#unlock'
   get 'page/:name' => 'pages#show'
 
   get 'points/delete/:id.:format' =>'points#destroy'
@@ -30,8 +33,8 @@ Rails.application.routes.draw do
   put 'api/retros/:retro_id/:retro_name/sections/:section_id/points/:point_id/done(.:format)' => 'checklists#tick'
   put 'api/retros/:retro_id/:retro_name/sections/:section_id/checklist(.:format)' => 'checklists#update'
 
-  # A board is edited at its own address, above: an id alone must never lead to a board.
-  resources :retros, :except => [:update] do
+  # A board is edited and deleted at its own address, above: an id alone must never lead to a board.
+  resources :retros, :except => [:update, :destroy] do
     post 'remove_from_my_board', on: :member
   end
   get '/terms' => "site#tnc"
@@ -43,6 +46,6 @@ Rails.application.routes.draw do
   get "/auth/failure" => 'session#failure'
   get "/signin" => redirect('/')
   get "/signout" => 'session#destroy', :as => 'signout'
-  get 'user/retros' => 'users#retros'
+  get 'user/retros' => 'users#retros', :as => 'user_retros'
   root 'retros#new'
 end

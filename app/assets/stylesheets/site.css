@@ -121,6 +121,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
   flex: 1; min-width: 0; display: block; padding: 11px 12px; border-radius: 4px;
   color: var(--ink); text-decoration: none; overflow-wrap: anywhere;
 }
+.navPanel .redirectToBoard { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.navPanel .redirectToBoard > span:first-child { min-width: 0; }
+.navPanel:has(.ownerBadge) { min-width: 290px; }
 .navPanel a:hover { background: var(--panel); }
 .navPanel .empty { padding: 11px 12px; color: var(--muted); font-weight: 500; }
 .removeBoardFromFav {
@@ -281,7 +284,7 @@ body.board .siteHeader .headerRow { padding-top: 14px; padding-bottom: 14px; }
 body.board .logoMark { height: 25px; }
 /* Baseline, so the logo's letters and the board name sit on one line (the logo's sticky dot rises above it). */
 .headerStart { flex: 1 1 300px; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 20px; }
-.boardTitleRow { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; min-width: 0; }
+.boardTitleRow { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px 14px; min-width: 0; }
 .ideaBoardTitle { font-size: 23px; line-height: 1.2; font-weight: 750; letter-spacing: -0.02em; overflow-wrap: anywhere; }
 .boardDescription { margin: 0; color: var(--muted); font-size: 16px; overflow-wrap: anywhere; }
 
@@ -573,6 +576,35 @@ body.board .logoMark { height: 25px; }
 .boardsClaimed { margin: 16px 0 0; padding: 12px 16px; }
 .createCard .ownBoard { margin-top: 18px; }
 
+/* For the board's owner */
+.ownerBadge {
+  display: inline-block; padding: 1px 8px; border-radius: 999px; background: var(--sun); color: var(--note-ink, var(--ink));
+  flex: none; font-size: 13px; line-height: 1.5; font-weight: 700; letter-spacing: 0; white-space: nowrap; vertical-align: 1px;
+}
+.boardTitleRow .ownerBadge { align-self: center; }
+.ownerTools form { margin: 0; }
+.ownerTools form button {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 34px; margin: -6px 0; padding: 0 12px;
+  border: 2px solid var(--line); border-radius: 4px; background: transparent; color: var(--ink);
+  font-size: 15px; font-weight: 700; white-space: nowrap; cursor: pointer;
+}
+.ownerTools form button:hover { border-color: var(--ink); }
+.ownerTools .deleteBoardButton:hover { border-color: var(--danger); color: var(--danger); }
+
+/* A locked board can be read and exported, not changed. board_state.js does the rest. */
+.lockNotice { display: none; }
+.isLocked .lockNotice { display: block; margin-top: 16px; }
+.lockNotice p { margin: 0; padding: 12px 16px; border-radius: 2px; background: var(--tip); font-size: 16px; line-height: 1.4; }
+body:not(.isLocked) .unlockBoardForm { display: none; }
+.isLocked :is(.editBoardButton, .deletedStickiesButton, .lockBoardForm, .addStickyForm, .section .checklistButton, .voteStickyButton, .removeStickyButton) { display: none; }
+.isLocked .stickyDone, .isLocked .stickyDone input { cursor: default; }
+
+/* Shown in place of a board that was deleted while it was open */
+.isDeleted :is(.boardTitleRow, .lockNotice, .boardAlert, .ownBoard, .siteNav .navMenu) { display: none; }
+.boardDeletedNotice { padding-top: 48px; padding-bottom: 48px; }
+.boardDeletedNotice:focus { outline: none; }
+.boardDeletedNotice h2 { font-size: 30px; font-weight: 750; letter-spacing: -0.025em; }
+
 /* The "Edit board" window, for the board's creator */
 .ownerTools { display: flex; flex-wrap: wrap; gap: 8px; }
 .editBoardButton, .deletedStickiesButton {
@@ -712,6 +744,8 @@ body.board .logoMark { height: 25px; }
   body.board .logoMark { height: 21px; }
   .editBoardButton, .deletedStickiesButton { min-height: 40px; margin: 6px 0 0; }
   body.board button.login { padding: 0 14px; }
+  .ownerTools { display: contents; }
+  .ownerTools form button { min-height: 40px; margin: 6px 0 0; }
   /* The nav wraps under the logo here, so menus open from the nav's left edge and stay on screen. */
   .siteNav { position: relative; }
   .navMenu { position: static; }
