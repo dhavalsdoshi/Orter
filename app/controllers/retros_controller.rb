@@ -36,7 +36,7 @@ class RetrosController < ApplicationController
 
   def show
     # A wrong or old board address raises RecordNotFound, which Rails answers with the 404 page (or a 404 in JSON).
-    @retrospective = Retro.includes(:sections).find_by(id: params[:id], name: params[:name])
+    @retrospective = Retro.includes(:sections => :checklist).find_by(id: params[:id], name: params[:name])
     if @retrospective.nil?
       @retrospective = Retro.at!(params[:id], params[:name])
       # The board has been renamed since this link was shared.
@@ -76,7 +76,7 @@ class RetrosController < ApplicationController
 
   def export
     board = Retro.at!(params[:id], params[:name])
-    @retro = Retro.includes(:sections => { :points => :votes }).find(board.id)
+    @retro = Retro.includes(:sections => [:checklist, { :points => [:votes, :completion] }]).find(board.id)
     filename = CGI.unescapeHTML(@retro.name)
     respond_to do |format|
       format.pdf { send_data RetroPdf.new(@retro).render, :type => :pdf, :filename => "#{filename}.pdf" }

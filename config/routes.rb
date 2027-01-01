@@ -27,6 +27,8 @@ Rails.application.routes.draw do
   delete 'api/retros/:retro_id/:retro_name/sections/:section_id/points/:id(.:format)' => 'points#destroy'
   put 'api/retros/:retro_id/:retro_name/sections/:section_id/points/:id(.:format)' => 'points#update'
   post 'api/retros/:retro_id/:retro_name/sections/:section_id/points/:point_id/votes(.:format)' => 'votes#create'
+  put 'api/retros/:retro_id/:retro_name/sections/:section_id/points/:point_id/done(.:format)' => 'checklists#tick'
+  put 'api/retros/:retro_id/:retro_name/sections/:section_id/checklist(.:format)' => 'checklists#update'
 
   # A board is edited at its own address, above: an id alone must never lead to a board.
   resources :retros, :except => [:update] do

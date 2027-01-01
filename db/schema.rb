@@ -10,7 +10,21 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2026_12_31_060000) do
+ActiveRecord::Schema.define(version: 2027_01_01_060000) do
+
+  create_table "checklists", charset: "utf8mb4", force: :cascade do |t|
+    t.bigint "section_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["section_id"], name: "index_checklists_on_section_id", unique: true
+  end
+
+  create_table "completions", charset: "utf8mb4", force: :cascade do |t|
+    t.bigint "point_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["point_id"], name: "index_completions_on_point_id", unique: true
+  end
 
   create_table "deleted_points", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
     t.bigint "section_id"

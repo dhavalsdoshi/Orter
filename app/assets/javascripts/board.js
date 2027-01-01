@@ -6,6 +6,7 @@
 //= require util
 //= require editable_sticky
 //= require sticky
+//= require checklist
 //= require section
 //= require touch_drag
 //= require menu

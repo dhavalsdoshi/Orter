@@ -2,7 +2,12 @@ class PointsController < ApplicationController
 
   def index_for_retro
     respond_to do |format|
-      format.json { render :json => points_json(params) }
+      format.json do
+        board = board_as_it_is(params)
+        # Which sections are checklists goes in a header, because the list of stickies has other readers.
+        response.headers["X-Checklists"] = board[:checklists].join(",")
+        render :json => board[:points]
+      end
     end
   end
 
@@ -15,7 +20,7 @@ class PointsController < ApplicationController
           if point.save
             flash[:notice] = 'Point was successfully created.'
             stickies_changed(point.section.retro, point.id)
-            format.json { render :json => point.to_json(:methods => :votes_count), :status => :created, :location => point }
+            format.json { render :json => point.to_json(:methods => Point::SHOWN), :status => :created, :location => point }
           else
             format.json { render :json => point.errors, :status => :unprocessable_entity }
           end
@@ -79,12 +84,12 @@ class PointsController < ApplicationController
     head :ok
   end
 
-  def points_json(params)
+  def board_as_it_is(params)
     retro_id = params[:retro_id]
     retro_name = params[:retro_name]
     Rails.cache.fetch(Retro.points_cache_key(retro_id, retro_name), expires_in: 10.minutes) do
-      points = Retro.at!(retro_id, retro_name).points
-      points.to_json(:methods => :votes_count)
+      board = Retro.at!(retro_id, retro_name)
+      { :points => board.points.includes(:completion).to_json(:methods => Point::SHOWN), :checklists => board.checklist_ids }
     end
   end
 

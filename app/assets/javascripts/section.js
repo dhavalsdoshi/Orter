@@ -22,7 +22,7 @@ Section.prototype.addSticky = function (stickyText, boardId, boardName) {
 
 Section.prototype.attachSticky = function (point, animation) {
   if ($('#section' + point.section_id + ' #point' + point.id).length > 0) { return; } // already shown
-  var sticky = Sticky.createFrom(point.message, point.votes_count, point.id);
+  var sticky = Sticky.createFrom(point.message, point.votes_count, point.id, point.done);
   sticky.attachTo(point.section_id, animation);
   this.stickies.push(sticky);
 };
@@ -140,7 +140,7 @@ var Ideaboardz = function () {
     var stickyToUpdate = allPointsOnBoard().find(function (sticky) {
       return sticky.id == point.id && sticky.sectionId() == point.section_id;
     });
-    if (stickyToUpdate) { stickyToUpdate.update(point.message, point.votes_count); }
+    if (stickyToUpdate) { stickyToUpdate.update(point.message, point.votes_count, point.done); }
   };
 
   var removePointHtmlIfNotInData = function (allPointsFromServer) {
@@ -163,7 +163,7 @@ var Ideaboardz = function () {
   var EVERY_WHILE_LIVE = 5 * 60 * 1000;
   var live = false;
   var changesSeen = 0;
-  var latest = {}; // the latest change to each sticky, by its id
+  var latest = {}; // the latest change to each sticky, by its id, and to each section
   var request = 0;
   var timer = null;
 
@@ -184,11 +184,13 @@ var Ideaboardz = function () {
     refreshIn(Math.random() * EVERY); // spread out, as a restart of the server stops them all at once
   }).on('live:change', function (e, change) {
     changesSeen++;
-    var id = change.saved ? change.saved.id : change.removed;
+    var id = change.section ? 'section' + change.section.id : change.saved ? change.saved.id : change.removed;
     if (latest[id] && change.turn < latest[id].turn) { return; } // an older message that arrived late
     latest[id] = change;
     show(change, change.isOwn);
     tidyUp();
+  }).on('checklist:saving', function () {
+    changesSeen++;
   }).on('ajaxComplete', function (e, request, settings) {
     // This tab has just shown its own change from what it knew before. Others may have changed the sticky since.
     if (!live || settings.type === 'GET') { return; }
@@ -197,6 +199,10 @@ var Ideaboardz = function () {
   });
 
   var show = function (change, isOwn) {
+    if (change.section) {
+      $K.show('#section' + change.section.id, change.section.checklist);
+      return;
+    }
     if (change.saved) { showSaved(change.saved, isOwn); } else { removeSticky(change.removed); }
   };
 
@@ -209,7 +215,7 @@ var Ideaboardz = function () {
   var showSaved = function (point, isOwn) {
     var sticky = stickyOnBoard(point.id);
     if (sticky && sticky.sectionId() === point.section_id) {
-      sticky.update(point.message, point.votes_count);
+      sticky.update(point.message, point.votes_count, point.done);
       return;
     }
     var section = findSectionBy(point.section_id);
@@ -241,7 +247,7 @@ var Ideaboardz = function () {
       $.ajax({
         url: "/retros/" + encodeURIComponent(retroName) + "/" + retroId + "/points.json",
         dataType: 'json',
-        success: function (data) {
+        success: function (data, status, response) {
           if (thisRequest !== request) { return; }
           // A live change that arrived meanwhile may not be in this answer, so ask again.
           if (changesSeen !== seenBefore && (attempt || 0) < 3) {
@@ -249,6 +255,8 @@ var Ideaboardz = function () {
             return;
           }
           if (changesSeen === seenBefore) { latest = {}; }
+          var checklists = response.getResponseHeader('X-Checklists');
+          if (checklists !== null) { $K.showAll(checklists.split(',')); }
           displaySectionPoints(data);
           refreshIn(live ? EVERY_WHILE_LIVE : EVERY);
         },

@@ -3,18 +3,20 @@ var Sticky = function (dom) {
   // Exactly as stored, line breaks at the ends included: the server compares it before saving a change.
   this.text = String(dom.attr('data-content') || '');
   this.votes = parseInt(String(dom.find('.voteCount .count').html() || '').trim(), 10);
+  this.done = dom.attr('data-done') === 'true'; // shown while its section is a checklist
   this.id = parseInt(dom.attr('data-id'), 10);
   this.retroId = $('meta[name="retroId"]').attr('content');
   this.retroName = $('meta[name="retroName"]').attr('content');
 };
 
-Sticky.createFrom = function (text, votes, id) {
+Sticky.createFrom = function (text, votes, id, done) {
   var stickyTemplateHtml = $('#stickyTemplate').html();
   var addedPoint = $(stickyTemplateHtml.trim());
   addedPoint.hide()
     .attr('data-content', text)
     .attr('id', 'point' + id)
-    .attr('data-id', id);
+    .attr('data-id', id)
+    .attr('data-done', String(!!done));
   addedPoint.find('.voteCount .count').html(votes);
   return new Sticky(addedPoint);
 };
@@ -52,7 +54,7 @@ Sticky.prototype.attachTo = function (sectionId, animation) {
 
   // Drag a sticky onto another section to move it, or onto another sticky to merge them.
   this.element.draggable({
-    revert: 'invalid', scroll: false, containment: '.whiteboard', appendTo: 'body', helper: 'clone',
+    cancel: '.stickyDone', revert: 'invalid', scroll: false, containment: '.whiteboard', appendTo: 'body', helper: 'clone',
     start: function () { $(this).addClass('isDragSource'); },
     stop: function () { $(this).removeClass('isDragSource'); }
   }).droppable({
@@ -62,9 +64,11 @@ Sticky.prototype.attachTo = function (sectionId, animation) {
       $a.trackEvent('point', 'merge');
       thisSticky.merge(new Sticky(ui.draggable));
     }
-  }).off('click keydown').on('click', function () {
+  }).off('click keydown').on('click', function (event) {
+    if ($(event.target).closest('.stickyDone').length) { return; }
     new EditableSticky(new Sticky(thisSticky.element)).show();
   }).on('keydown', function (event) {
+    if ($(event.target).closest('.stickyDone').length) { return; }
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();
       $(this).trigger('click');
@@ -100,8 +104,10 @@ Sticky.prototype.mergeConfirmed = function (otherSticky) {
   var sticky = this;
   var originalText = this.text;
   var originalVotes = this.votes;
+  var originalDone = this.done;
   this.text = [originalText.trim(), otherSticky.text.trim()].filter(Boolean).join("\n---------------\n");
   this.votes = (originalVotes || 0) + (otherSticky.votes || 0);
+  this.done = originalDone && otherSticky.done;
   sticky.updateDom();
   $U.animate(sticky.element, 'merge');
   // The server joins them in one step: the text, all the votes, and removing the other sticky.
@@ -113,6 +119,7 @@ Sticky.prototype.mergeConfirmed = function (otherSticky) {
   }, function () {
     sticky.text = originalText; // the server turned the merge down
     sticky.votes = originalVotes;
+    sticky.done = originalDone;
     sticky.updateDom();
   });
 };
@@ -123,7 +130,7 @@ Sticky.prototype.moveTo = function (section) {
   this.edit({ 'section_id': section.id, 'oldmessage': sticky.text }, function () {
     sticky.edit_section(section.id, sticky.text);
     sticky.element.remove();
-    Sticky.createFrom(sticky.text, sticky.votes, sticky.id).attachTo(section.id, 'land');
+    Sticky.createFrom(sticky.text, sticky.votes, sticky.id, sticky.done).attachTo(section.id, 'land');
   }, function () {
     sticky.element.removeClass('isMoving'); // the server turned the move down
   });
@@ -142,6 +149,8 @@ Sticky.prototype.updateDom = function () {
   var votes = this.votes || 0;
   this.element.find('.stickyText').html(this.displayText());
   this.element.attr('data-content', this.text);
+  this.element.attr('data-done', String(this.done));
+  this.element.find('.stickyDone input').prop('checked', this.done).attr('aria-label', 'Done: ' + this.titleText());
   this.element.attr('title', this.titleText());
   this.element.removeClass('noteXL noteL noteM noteS').addClass(Sticky.sizeFor(this.decodedText()));
   this.element.find('.count').html(votes);
@@ -167,10 +176,18 @@ Sticky.prototype.remove = function () {
   });
 };
 
-Sticky.prototype.update = function (text, votes) {
+Sticky.prototype.setDone = function (done) {
+  this.done = done;
+  this.updateDom();
+};
+
+Sticky.prototype.update = function (text, votes, done) {
   this.text = String(text == null ? '' : text);
   if (votes) {
     this.votes = votes;
+  }
+  if (done !== undefined) {
+    this.done = done;
   }
   this.updateDom();
 };

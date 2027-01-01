@@ -51,6 +51,11 @@
     background-image: linear-gradient(160deg, rgba(255, 255, 255, 0.3), transparent 55%);
     box-shadow: 0 14px 22px -14px rgba(10, 4, 30, 0.85);
   }
+  [data-theme=dusk] .isChecklist .points:has(.sticky) {
+    border-radius: 8px;
+    background-image: linear-gradient(160deg, rgba(255, 255, 255, 0.3), transparent 55%);
+    box-shadow: 0 14px 22px -14px rgba(10, 4, 30, 0.85);
+  }
   [data-theme=dusk] :is(.createCard, .createBand .createCard, .confirmDialog, .ui-dialog) { border-radius: 14px; }
   [data-theme=dusk] .lookCard { border-radius: 14px 14px 0 0; }
   [data-theme=dusk] .heroCreate { border-radius: 10px; }

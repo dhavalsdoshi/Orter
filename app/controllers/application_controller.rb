@@ -17,6 +17,16 @@ class ApplicationController < ActionController::Base
   # connection are told.
   def stickies_changed(board, *point_ids)
     board.clear_points_cache
-    BoardChanges.new(board.id, request_id: request.headers["X-Change-Request"]).tell(*point_ids)
+    board_changes_by_this_request(board).tell(*point_ids)
+  end
+
+  # The same, after a section becomes a checklist or goes back to stickies.
+  def checklist_changed(board, section)
+    board.clear_points_cache
+    board_changes_by_this_request(board).tell_checklist(section.id)
+  end
+
+  def board_changes_by_this_request(board)
+    BoardChanges.new(board.id, request_id: request.headers["X-Change-Request"])
   end
 end

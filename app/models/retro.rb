@@ -50,13 +50,18 @@ class Retro < ActiveRecord::Base
     end
   end
 
+  # The sections that are checklists.
+  def checklist_ids
+    Checklist.where(:section_id => section_ids).pluck(:section_id).sort
+  end
+
   # Stickies are cached under the address they were asked for, so clear them for every name the board has had.
   def clear_points_cache
     [name, *former_names.pluck(:name)].each { |known| Rails.cache.delete(self.class.points_cache_key(id, known)) }
   end
 
   def self.points_cache_key(id, name)
-    "retro_#{name}_#{id}"
+    "board_#{name}_#{id}"
   end
 
   private

@@ -29,6 +29,7 @@ class RetroPdf
   }.freeze
 
   VOTES_WIDTH = 100
+  DONE_WIDTH = 60 # a checklist has a column for its ticks
 
   # A table row can't run over to the next page, so a long note is spread over several rows.
   # The widest letters (Chinese, for example) fit about 32 to a line.
@@ -123,7 +124,9 @@ class RetroPdf
   def section_table(section, colour)
     points = section.points.sort_by.with_index { |point, index| [-point.votes.length, index] }
     band = { :background_color => colour.full, :font_style => :bold, :size => 14, :padding => [7, 10, 8, 10], :borders => [] }
-    rows = [[cell(CGI.unescapeHTML(section.name.to_s), band), cell("Votes", band.merge(:size => 11, :padding => [10, 10, 8, 10]))]]
+    small = band.merge(:size => 11, :padding => [10, 10, 8, 10])
+    rows = [[cell(CGI.unescapeHTML(section.name.to_s), band), cell("Votes", small)]]
+    rows.first << cell("Done", small) if section.checklist?
     points.each do |point|
       parts = note_rows(CGI.unescapeHTML(point.message.to_s))
       parts.each_with_index do |(part, joins), number|
@@ -136,10 +139,12 @@ class RetroPdf
         look.merge!(:borders => [:top], :border_width => border[0], :border_color => border[1]) if border
         votes = number.zero? ? point.votes.length.to_s : ""
         rows << [cell(part, look), cell(votes, look)]
+        rows.last << cell(number.zero? && point.done ? "✓" : "", look) if section.checklist?
       end
     end
 
-    table = @pdf.make_table(rows, :column_widths => [@pdf.bounds.width - VOTES_WIDTH, VOTES_WIDTH], :header => true)
+    widths = section.checklist? ? [VOTES_WIDTH, DONE_WIDTH] : [VOTES_WIDTH]
+    table = @pdf.make_table(rows, :column_widths => [@pdf.bounds.width - widths.sum, *widths], :header => true)
     # Keep the section's name with its first note.
     @pdf.start_new_page if table.row_heights.first(2).sum > @pdf.cursor && @pdf.cursor < @pdf.bounds.top - 1
     table.draw

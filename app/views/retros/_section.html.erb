@@ -1,7 +1,13 @@
 <% color = get_sticky_color(section_counter) %>
-<section class="section <%= color %>" data-color="<%= color %>" id="section<%= section.id %>">
+<section class="section <%= color %><%= " isChecklist" if section.checklist? %>" data-color="<%= color %>" id="section<%= section.id %>">
   <div class="sectionTitleArea">
-    <h2 class="sectionTitle"><%= CGI.unescapeHTML(section.name.to_s) %></h2>
+    <h2 class="sectionTitle" id="sectionTitle<%= section.id %>"><%= CGI.unescapeHTML(section.name.to_s) %></h2>
+    <span class="openCount"></span>
+    <button type="button" class="checklistButton" aria-haspopup="dialog" aria-describedby="sectionTitle<%= section.id %>">
+      <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6l2 2 3-4M3 17l2 2 3-4M12 6h9M12 17h9"></path></svg>
+      <span class="label"><%= section.checklist? ? "Back to stickies" : "Make checklist" %></span>
+    </button>
+    <p class="checklistStatus" role="status"></p>
   </div>
   <form class="addStickyForm" action="#" novalidate>
     <textarea class="stickyText" rows="1" maxlength="140" data-board-id="<%= board_id %>" data-board-name="<%= board_name %>" aria-label="New sticky for <%= strip_tags(section.name) %>" placeholder="Write your idea"></textarea>

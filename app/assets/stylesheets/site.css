@@ -341,6 +341,17 @@ body.board .logoMark { height: 25px; }
 .sectionTitleArea { display: flex; align-items: flex-end; margin-bottom: 14px; }
 .sectionTitle { font-size: 30px; line-height: 1.15; font-weight: 750; letter-spacing: -0.025em; overflow-wrap: anywhere; min-width: 0; }
 
+/* Turns a section into a checklist and back */
+.sectionTitleArea { flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
+.openCount { color: var(--muted); font-size: 20px; font-weight: 500; white-space: nowrap; }
+.openCount:empty, .checklistStatus:empty { display: none; }
+.checklistButton {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 36px; margin-left: auto; padding: 0 8px; border: 0; border-radius: 4px;
+  background: transparent; color: var(--muted); font-size: 15px; font-weight: 600; white-space: nowrap; cursor: pointer;
+}
+.checklistButton:hover { background: var(--panel); color: var(--ink); }
+.checklistStatus { flex-basis: 100%; margin: 0; color: var(--danger); font-size: 15px; font-weight: 600; }
+
 .addStickyForm { display: flex; align-items: stretch; align-self: start; margin: 0 0 14px; background: var(--note); border-radius: 2px; }
 .addStickyForm textarea {
   flex: 1; min-width: 0; display: block; margin: 8px 0 8px 8px; padding: 12px 14px; min-height: 48px; max-height: 160px;
@@ -374,6 +385,23 @@ body.board .logoMark { height: 25px; }
 .noteM .stickyText { font-size: min(22px, 13.5cqi); }
 .noteS .stickyText { font-size: min(18px, 11.5cqi); line-height: 1.25; }
 .stickyText hr { margin: 10px 0; border: 0; border-top: 1px solid rgba(23, 32, 58, 0.35); }
+
+/* A checklist: one sheet in the section's colour, with a row for each sticky. The rows drop the look of a
+   sticky whatever the theme gives it, hence !important. */
+.stickyDone { display: none; }
+.isChecklist .points { display: flex; flex-direction: column; align-items: stretch; align-self: start; gap: 0; }
+.isChecklist .points:has(.sticky) { border-radius: 2px; background: var(--note); box-shadow: 0 12px 12px -11px var(--lift, rgba(23, 32, 58, 0.55)); }
+.isChecklist .points .sticky {
+  flex-direction: row; align-items: flex-start; gap: 0; min-height: 0; padding: 0 16px 0 0;
+  border-radius: 0 !important; background: none !important; box-shadow: none !important;
+}
+.isChecklist .points .sticky + .sticky { border-top: 1px solid rgba(23, 32, 58, 0.3); }
+.isChecklist .points .stickyDone { display: flex; flex: none; align-self: stretch; padding: 14px 12px 14px 16px; cursor: pointer; }
+.stickyDone input { width: 22px; height: 22px; margin: 1px 0 0; accent-color: var(--ink); color-scheme: light; cursor: pointer; }
+.isChecklist .points .stickyText { flex: 1; min-width: 0; padding: 14px 0; font-size: 20px; line-height: 1.25; font-weight: 650; overflow-wrap: anywhere; }
+.isChecklist .points .sticky[data-done=true] .stickyText { color: var(--ink-soft); text-decoration: line-through; }
+.isChecklist .points .voteCount { flex: none; margin-left: 12px; padding: 16px 0 14px; }
+.isChecklist .points .voteCount[data-votes="0"] { display: none; }
 
 /* Votes: one dot per vote, up to six, then the number */
 .voteCount { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 650; font-variant-numeric: tabular-nums; }

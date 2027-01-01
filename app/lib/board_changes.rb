@@ -1,5 +1,5 @@
 # Sends a board's changes to everyone who has it open, over their live connections. Each message is one sticky
-# as it is now, or the id of one that has gone. Browsers without a live connection go on asking for changes.
+# as it is now, the id of one that has gone, or whether a section is a checklist. Browsers without a live connection go on asking for changes.
 class BoardChanges
   def self.on?
     Rails.configuration.x.live_updates
@@ -20,16 +20,11 @@ class BoardChanges
   # Call this once a change is saved. If it can't be sent, the change still stands, and browsers find it when
   # they next check the whole board.
   def tell(*point_ids)
-    return unless self.class.on?
+    send_each(point_ids) { |id| sticky(id) }
+  end
 
-    point_ids.each do |id|
-      # Messages from different Puma workers can arrive out of order. A turn is taken before the sticky is
-      # read, so the message with the highest turn has it as it is now.
-      turn = store.next_turn(turns)
-      ActionCable.server.broadcast(self.class.stream(@board_id), { turn: turn, request: @request_id }.merge(sticky(id)))
-    end
-  rescue Redis::BaseError => error
-    Rails.logger.error "Board changes: #{error.class} #{error.message}"
+  def tell_checklist(section_id)
+    send_each([section_id]) { |id| { section: { id: id, checklist: Checklist.uncached { Checklist.exists?(section_id: id) } } } }
   end
 
   def latest_turn
@@ -37,6 +32,19 @@ class BoardChanges
   end
 
   private
+
+  def send_each(ids)
+    return unless self.class.on?
+
+    ids.each do |id|
+      # Messages from different Puma workers can arrive out of order. A turn is taken before the sticky is
+      # read, so the message with the highest turn has it as it is now.
+      turn = store.next_turn(turns)
+      ActionCable.server.broadcast(self.class.stream(@board_id), { turn: turn, request: @request_id }.merge(yield(id)))
+    end
+  rescue Redis::BaseError => error
+    Rails.logger.error "Board changes: #{error.class} #{error.message}"
+  end
 
   def store
     Collaborators.store
@@ -47,7 +55,7 @@ class BoardChanges
   end
 
   def sticky(id)
-    point = Point.uncached { Point.find_by(id: id)&.as_json(methods: :votes_count) }
+    point = Point.uncached { Point.find_by(id: id)&.as_json(methods: Point::SHOWN) }
     point ? { saved: point } : { removed: id }
   end
 end

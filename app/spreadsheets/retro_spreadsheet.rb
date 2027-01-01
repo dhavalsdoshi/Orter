@@ -30,20 +30,23 @@ class RetroSpreadsheet
     points = section.points.sort_by.with_index { |point, index| [-point.votes.length, index] }
 
     @workbook.add_worksheet(:name => sheet_name(name)) do |sheet|
-      sheet.add_row [name, nil], :style => @title, :types => [:string, :string]
-      sheet.merge_cells "A1:B1"
-      sheet.add_row %w[Point Votes], :style => @heading
+      headings = section.checklist? ? %w[Point Votes Done] : %w[Point Votes]
+      sheet.add_row [name] + [nil] * (headings.size - 1), :style => @title, :types => [:string] * headings.size
+      sheet.merge_cells section.checklist? ? "A1:C1" : "A1:B1"
+      sheet.add_row headings, :style => @heading
       points.each do |point|
         # A note too long for one cell carries on in the row below.
         cells = plain(point.message).scan(/.{1,#{LETTERS_PER_CELL}}/m)
         cells = [""] if cells.empty?
         cells.each_with_index do |cell, index|
           # Typed as text, so a note that starts with "=" is never run as a formula.
-          sheet.add_row [cell, index.zero? ? point.votes.length : nil],
-            :types => [:string, :integer], :style => [@text, @number], :escape_formulas => true
+          row = [cell, index.zero? ? point.votes.length : nil]
+          row << (index.zero? && point.done ? "Yes" : nil) if section.checklist?
+          sheet.add_row row, :types => [:string, :integer, :string].first(row.size),
+            :style => [@text, @number, @number].first(row.size), :escape_formulas => true
         end
       end
-      sheet.column_widths 80, 10
+      sheet.column_widths 80, 10, 10
     end
   end
 
