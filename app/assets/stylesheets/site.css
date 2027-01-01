@@ -341,7 +341,8 @@ body.board .logoMark { height: 25px; }
 .sectionTitleArea { display: flex; align-items: flex-end; margin-bottom: 14px; }
 .sectionTitle { font-size: 30px; line-height: 1.15; font-weight: 750; letter-spacing: -0.025em; overflow-wrap: anywhere; min-width: 0; }
 
-/* Turns a section into a checklist and back */
+/* Turns the last section into a checklist and back. One that was last when it became a checklist can still be turned back. */
+.section:not(:last-child):not(.isChecklist) .checklistButton { display: none; }
 .sectionTitleArea { flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
 .openCount { color: var(--muted); font-size: 20px; font-weight: 500; white-space: nowrap; }
 .openCount:empty, .checklistStatus:empty { display: none; }

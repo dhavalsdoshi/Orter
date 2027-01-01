@@ -58,7 +58,7 @@ bin/rails test says so if any of these is missing. Restart the app after changin
 
 == Checklists
 
-Any section can be turned into a checklist, and back, by anyone on the board. The tables checklists and completions hold
+A board's last section can be turned into a checklist, and back, by anyone on the board. The tables checklists and completions hold
 which sections are checklists and which stickies are ticked. They are separate so that the much larger sections and points
 tables need no new column. Browsers get both with the list of stickies: "done" on each one, and an X-Checklists header.
 

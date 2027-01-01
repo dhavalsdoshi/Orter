@@ -1,4 +1,4 @@
-# Turns a section into a checklist and back, and ticks its items. Like adding and deleting stickies, anyone
+# Turns a board's last section into a checklist and back, and ticks its items. Like adding and deleting stickies, anyone
 # with the board's address can do both: most boards have no owner.
 class ChecklistsController < ApplicationController
   before_action :find_section
@@ -6,7 +6,10 @@ class ChecklistsController < ApplicationController
   def update
     return head :unprocessable_entity unless chosen?(:on)
 
-    @section.show_as_checklist(params[:on].to_s == "true")
+    on = params[:on].to_s == "true"
+    return head :unprocessable_entity if on && !@section.checklist? && !@section.can_become_checklist?
+
+    @section.show_as_checklist(on)
     checklist_changed(@board, @section)
     render :json => { :id => @section.id, :checklist => @section.checklist? }
   end

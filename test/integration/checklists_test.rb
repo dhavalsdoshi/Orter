@@ -6,7 +6,8 @@ class ChecklistsTest < ActionDispatch::IntegrationTest
   setup do
     Rails.cache.clear
     @board = retros(:one)
-    @section = sections(:went_well)
+    @section = @board.sections.create!(:name => "Action Items") # the last section
+    sections(:went_well).points.update_all(:section_id => @section.id)
     @point = points(:pairing)
   end
 
@@ -33,16 +34,15 @@ class ChecklistsTest < ActionDispatch::IntegrationTest
   end
 
   def test_sections_are_stickies_until_someone_changes_them
-    sections(:to_improve).update!(:name => "Action Items")
     get "/for/Sprint%2012/#{@board.id}"
-    assert_select ".section", 2
+    assert_select ".section", 3
     assert_select ".section.isChecklist", 0
-    assert_select ".checklistButton", 2
+    assert_select ".section:last-child h2", "Action Items"
     assert_equal "", checklists
     assert_equal [false, false], polled.values
   end
 
-  def test_any_section_becomes_a_checklist_without_logging_in
+  def test_the_last_section_becomes_a_checklist_without_logging_in
     @section.update!(:name => "कार्य सूची")
     make_checklist
     assert_response :success
@@ -61,6 +61,25 @@ class ChecklistsTest < ActionDispatch::IntegrationTest
     assert_equal({ "Pairing helped" => true, "Deploys & rollbacks" => false }, polled)
     tick false
     assert_equal [false, false], polled.values
+  end
+
+  def test_only_the_last_section_can_become_one
+    make_checklist :section => sections(:went_well).id
+    assert_response :unprocessable_entity
+    assert_equal 0, Checklist.count
+  end
+
+  def test_a_checklist_that_is_no_longer_last_still_works_and_can_be_turned_back
+    make_checklist
+    @board.sections.create!(:name => "Added later")
+    make_checklist
+    tick
+    assert_response :success
+    make_checklist false
+    assert_response :success
+    make_checklist
+    assert_response :unprocessable_entity
+    assert_equal "", checklists
   end
 
   def test_doing_it_twice_is_the_same_as_once

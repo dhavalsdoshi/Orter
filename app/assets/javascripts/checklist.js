@@ -1,4 +1,4 @@
-// Any section can be a checklist: its stickies become a list of items to tick, for everyone on the board.
+// The last section can be a checklist: its stickies become a list of items to tick, for everyone on the board.
 // Whether a section is one is kept by id, never by its title, which can be in any language.
 var $K = {};
 
