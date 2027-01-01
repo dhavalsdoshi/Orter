@@ -107,8 +107,8 @@ class DeleteBoardTest < ActionDispatch::IntegrationTest
     assert_select ".navPanel .redirectToBoard", :text => /Sprint 12\s+Owner/, :count => 1
     assert_select ".navPanel .ownerBadge", 1
     get "/for/Another%20board/#{retros(:two).id}"
-    assert_select "h1 ~ .ownerBadge", 0
+    assert_select ".boardTitleRow .ownerBadge", 0
     get @page
-    assert_select "h1 ~ .ownerBadge", "Owner"
+    assert_select ".boardTitleRow .ownerBadge", "Owner"
   end
 end

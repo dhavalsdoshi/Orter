@@ -1,5 +1,16 @@
-// Lock board and Delete board, which only the board's owner gets. Each asks first, then sends its form.
+// The Manage board menu, which only the board's owner gets. Lock and Delete ask first, then send their form.
 $(function () {
+  var menu = document.querySelector('.ownerMenu');
+  if (!menu) { return; }
+
+  // Choosing something closes the menu. The focus moves to the menu's name before a window opens, because the
+  // browser puts it back there when the window closes, and can't put it on a button that is no longer shown.
+  menu.querySelector('.navPanel').addEventListener('click', function (e) {
+    if (!e.target.closest('button[type=button]')) { return; }
+    menu.querySelector('summary').focus();
+    menu.removeAttribute('open');
+  }, true);
+
   $('.lockBoardButton').on('click', function () {
     var form = this.form;
     $C.confirm({

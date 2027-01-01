@@ -280,7 +280,8 @@ body.home .siteFooter { margin-top: 0; }
 
 .boardWrap { padding-left: clamp(16px, 2.3vw, 32px); padding-right: clamp(16px, 2.3vw, 32px); }
 body.board { background: var(--paper); font-size: 16px; line-height: 1.4; }
-body.board .siteHeader .headerRow { padding-top: 14px; padding-bottom: 14px; }
+/* The menus sit on the same line as the logo and the board's name, also when a long name takes a second line. */
+body.board .siteHeader .headerRow { align-items: baseline; padding-top: 14px; padding-bottom: 14px; }
 body.board .logoMark { height: 25px; }
 /* Baseline, so the logo's letters and the board name sit on one line (the logo's sticky dot rises above it). */
 .headerStart { flex: 1 1 300px; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 20px; }
@@ -581,15 +582,18 @@ body.board .logoMark { height: 25px; }
   display: inline-block; padding: 1px 8px; border-radius: 999px; background: var(--sun); color: var(--note-ink, var(--ink));
   flex: none; font-size: 13px; line-height: 1.5; font-weight: 700; letter-spacing: 0; white-space: nowrap; vertical-align: 1px;
 }
-.boardTitleRow .ownerBadge { align-self: center; }
-.ownerTools form { margin: 0; }
-.ownerTools form button {
-  display: inline-flex; align-items: center; gap: 6px; min-height: 34px; margin: -6px 0; padding: 0 12px;
-  border: 2px solid var(--line); border-radius: 4px; background: transparent; color: var(--ink);
-  font-size: 15px; font-weight: 700; white-space: nowrap; cursor: pointer;
+.ownerTools { display: flex; align-items: baseline; gap: 14px; }
+/* Everything the owner can do to the board, in one menu. Its name looks like the Copy board button others get there. */
+.ownerMenu .navPanel { left: 0; right: auto; }
+.ownerMenu form { flex: 1; margin: 0; }
+.ownerMenu li :is(button, a) {
+  display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; margin: 0; padding: 0 12px; border: 0; border-radius: 4px;
+  background: transparent; color: var(--ink); font-size: 16px; font-weight: 600; text-align: left; text-decoration: none; white-space: nowrap; cursor: pointer;
 }
-.ownerTools form button:hover { border-color: var(--ink); }
-.ownerTools .deleteBoardButton:hover { border-color: var(--danger); color: var(--danger); }
+.ownerMenu li :is(button, a):hover { background: var(--panel); }
+.ownerMenu .deleteBoardItem { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--line); }
+.ownerMenu .deleteBoardItem button { color: var(--danger); }
+.ownerMenu .deleteBoardItem button:hover { background: var(--danger-soft); }
 
 /* A locked board can be read and exported, not changed. board_state.js does the rest. */
 .lockNotice { display: none; }
@@ -606,14 +610,12 @@ body:not(.isLocked) .unlockBoardForm { display: none; }
 .boardDeletedNotice h2 { font-size: 30px; font-weight: 750; letter-spacing: -0.025em; }
 
 /* The "Edit board" window, for the board's creator */
-.ownerTools { display: flex; flex-wrap: wrap; gap: 8px; }
-.editBoardButton, .deletedStickiesButton, .copyBoardLink {
+.copyBoardLink, .ownerMenu > summary {
   display: inline-flex; align-items: center; gap: 6px; min-height: 34px; margin: -6px 0; padding: 0 12px;
   border: 2px solid var(--line); border-radius: 4px; background: transparent; color: var(--ink);
-  font-size: 15px; font-weight: 700; white-space: nowrap; cursor: pointer;
+  font-size: 15px; font-weight: 700; text-decoration: none; white-space: nowrap; cursor: pointer;
 }
-.copyBoardLink { text-decoration: none; }
-.editBoardButton:hover, .deletedStickiesButton:hover, .copyBoardLink:hover { border-color: var(--ink); }
+.copyBoardLink:hover, .ownerMenu > summary:hover { border-color: var(--ink); }
 .boardAlert { margin-top: 16px; margin-bottom: 0; color: var(--danger); font-weight: 600; }
 .panelDialog { width: min(520px, calc(100vw - 24px)); overflow: hidden; }
 /* The fields scroll while the title and the buttons stay in view */
@@ -755,12 +757,10 @@ body:not(.isLocked) .unlockBoardForm { display: none; }
   .siteNav .welcome { display: none; }
   /* On the board, the logo and menus share the first row and the board's name sits below them. */
   body.board .headerStart { display: contents; }
-  body.board .boardTitleRow { order: 3; flex-basis: 100%; }
+  body.board .boardTitleRow { position: relative; order: 3; flex-basis: 100%; }
   body.board .logoMark { height: 21px; }
-  .editBoardButton, .deletedStickiesButton, .copyBoardLink { min-height: 40px; margin: 6px 0 0; }
+  .copyBoardLink, .ownerMenu > summary { min-height: 40px; margin: 0; }
   body.board button.login { padding: 0 14px; }
-  .ownerTools { display: contents; }
-  .ownerTools form button { min-height: 40px; margin: 6px 0 0; }
   /* The nav wraps under the logo here, so menus open from the nav's left edge and stay on screen. */
   .siteNav { position: relative; }
   .navMenu { position: static; }
